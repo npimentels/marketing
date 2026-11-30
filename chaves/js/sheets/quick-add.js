@@ -7,7 +7,9 @@
     { icon: 'key', title: 'Retirada de chaves', text: 'Quem pegou e quais apartamentos', run: function () { App.sheets.checkout(); } },
     { icon: 'tool', title: 'Saída de ferramentas', text: 'Empréstimo com prazo de devolução', run: function () { App.sheets.loan(); } },
     { icon: 'meal', title: 'Entrega de marmitas', text: 'Quantidade por empresa no dia', run: function (ctx) { App.sheets.meal({ day: ctx.view.date }); } },
-    { icon: 'timer', title: 'Hora extra', text: 'Horas feitas por pessoa no dia', run: function (ctx) { App.sheets.overtime({ day: ctx.view.date }); } }
+    { icon: 'timer', title: 'Hora extra', text: 'Horas feitas por pessoa no dia', run: function (ctx) { App.sheets.overtime({ day: ctx.view.date }); } },
+    { icon: 'clipboard', title: 'Pedido de material', text: 'Requisição numerada com Excel no modelo', run: function () { App.sheets.requisition(); } },
+    { icon: 'truck', title: 'Material recebido', text: 'O que chegou, quanto e de qual requisição', run: function (ctx) { App.sheets.delivery({ day: ctx.view.date }); } }
   ];
 
   function open(ctx) {

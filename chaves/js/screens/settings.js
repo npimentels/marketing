@@ -4,7 +4,7 @@
   var h = App.dom.h, icon = App.dom.icon, D = App.dates;
   var store = App.store, domain = App.domain, storage = App.storage, ui = App.ui, c = App.ui.c, platform = App.platform;
 
-  var APP_VERSION = '5.0';
+  var APP_VERSION = '6.0';
 
   function numberInput(value, min) {
     return h('input', { class: 'input', type: 'number', inputmode: 'numeric', min: String(min), value: String(value) });
@@ -41,6 +41,16 @@
       ui.toast(floors.length + ' andares · ' + all.length + ' chaves salvos', { tone: 'ok' });
     }
 
+    // ---------- Requisições ----------
+    var reqDestInput = h('input', { class: 'input', type: 'text', value: settings.reqDestination || '', placeholder: 'Ex.: AMARILIS',
+      onchange: function (e) { store.updateSettings({ reqDestination: e.target.value.trim() }); ui.toast('Obra destino salva', { tone: 'ok' }); } });
+    var reqNextInput = h('input', { class: 'input', type: 'number', inputmode: 'numeric', min: '1', value: String(settings.reqNext || 1),
+      onchange: function (e) {
+        var n = parseInt(e.target.value, 10);
+        if (!n || n < 1) { ui.toast('Número inválido', { tone: 'error' }); return; }
+        store.updateSettings({ reqNext: n }); ui.toast('Sequência ajustada', { tone: 'ok' });
+      } });
+
     // ---------- Backup ----------
     function exportBackup() { App.actions.exportBackup(); }
     var fileInput = h('input', { type: 'file', accept: 'application/json,.json', class: 'is-hidden',
@@ -53,7 +63,7 @@
           var data;
           try { data = storage.fromBackup(reader.result); }
           catch (err) { ui.toast('Arquivo de backup inválido', { tone: 'error' }); return; }
-          ui.confirm({ title: 'Restaurar backup?', text: 'Os dados atuais serão substituídos pelo arquivo: ' + data.movs.length + ' retiradas de chaves, ' + data.meals.length + ' entregas de marmitas, ' + data.overtime.length + ' horas extras e ' + data.tools.length + ' ferramentas.', confirmLabel: 'Restaurar' })
+          ui.confirm({ title: 'Restaurar backup?', text: 'Os dados atuais serão substituídos pelo arquivo: ' + data.movs.length + ' retiradas de chaves, ' + data.meals.length + ' entregas de marmitas, ' + data.overtime.length + ' horas extras, ' + data.tools.length + ' ferramentas, ' + data.requisitions.length + ' requisições e ' + data.deliveries.length + ' recebimentos.', confirmLabel: 'Restaurar' })
             .then(function (ok) { if (ok) { store.replaceAll(data); ui.toast('Backup restaurado', { tone: 'ok' }); } });
         };
         reader.readAsText(file);
@@ -62,7 +72,7 @@
     /** Apaga o histórico de uma seção (com confirmação) */
     function clearSection(coll, label) {
       ui.confirm({ title: 'Apagar ' + label + '?', text: 'Todo o histórico de ' + label + ' será apagado deste celular. Faça um backup antes.', confirmLabel: 'Apagar', danger: true })
-        .then(function (ok) { if (ok) { store.clearCollection(coll); ui.toast(capitalize(label) + ' apagadas', { tone: 'ok' }); } });
+        .then(function (ok) { if (ok) { store.clearCollection(coll); ui.toast(capitalize(label) + ' apagados(as)', { tone: 'ok' }); } });
     }
     function capitalize(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
@@ -87,6 +97,14 @@
         ]),
         h('section', { class: 'card stack' }, [
           h('div', null, [
+            h('h2', { class: 'card__title', text: 'Requisições (pedidos de material)' }),
+            h('p', { class: 'card__text', text: 'Valores usados no Excel. O número segue a sequência sozinho; ajuste aqui se precisar recomeçar.' })
+          ]),
+          c.field('Obra destino padrão', reqDestInput),
+          c.field('Próxima requisição a partir do Nº', reqNextInput, 'Próxima agora: Nº ' + App.requisitions.nextNumber(store.state.requisitions, settings))
+        ]),
+        h('section', { class: 'card stack' }, [
+          h('div', null, [
             h('h2', { class: 'card__title', text: 'Backup' }),
             h('p', { class: 'card__text', text: 'Os dados ficam só neste aparelho. Exporte um backup de vez em quando.' })
           ]),
@@ -100,7 +118,8 @@
           h('div', null, [h('h2', { class: 'card__title', text: 'Apagar dados' }), h('p', { class: 'card__text', text: 'Os ajustes, os andares e o catálogo de ferramentas continuam.' })]),
           h('div', { class: 'btn-row btn-row--wrap' }, [
             ['movs', 'retiradas de chaves', 'Chaves'], ['meals', 'entregas de marmitas', 'Marmitas'],
-            ['overtime', 'horas extras', 'Horas extras'], ['loans', 'saídas de ferramentas', 'Ferramentas']
+            ['overtime', 'horas extras', 'Horas extras'], ['loans', 'saídas de ferramentas', 'Ferramentas'],
+            ['requisitions', 'requisições', 'Pedidos'], ['deliveries', 'recebimentos', 'Recebidos']
           ].map(function (x) {
             return h('button', { class: 'btn btn--danger btn--sm', type: 'button', onclick: function () { clearSection(x[0], x[1]); } }, [icon('trash'), x[2]]);
           }))

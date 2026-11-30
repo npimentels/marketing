@@ -133,7 +133,71 @@
     }
   };
 
+  // ---------- Pedidos de material (requisições) e materiais recebidos ----------
+  /*
+     Requisição: { id, number, day, supplier, purpose, destination, items: [{ qty, unit, needBy, description }],
+                   closed (marcada como recebida à mão), notes, createdAt }
+     Recebimento: { id, day, supplier, invoice, receivedBy, requisitionId, completes, items: [{ qty, unit, description }], notes, createdAt }
+  */
+  var UNITS = ['UN', 'KG', 'PCT', 'CX', 'L', 'M', 'M²', 'M³', 'SC', 'GL', 'LATA', 'ROLO', 'PAR', 'BARRA', 'TUBO', 'G'];
+  var REQ_STATUS = { pending: 'Aguardando', partial: 'Parcial', received: 'Recebida' };
+
+  function fmtQty(q) { return String(Math.round(Number(q) * 1000) / 1000).replace('.', ','); }
+  function itemText(it) { return fmtQty(it.qty) + ' ' + String(it.unit || '').toUpperCase() + ' ' + it.description; }
+  function itemsSummary(items, max) {
+    max = max || 2;
+    var txt = items.slice(0, max).map(itemText).join(' · ');
+    return items.length > max ? txt + ' +' + (items.length - max) : txt;
+  }
+
+  var requisitions = {
+    UNITS: UNITS, STATUS: REQ_STATUS, fmtQty: fmtQty, itemText: itemText, itemsSummary: itemsSummary,
+    /** Próximo número: maior já usado + 1, ou o número inicial dos ajustes */
+    nextNumber: function (list, settings) {
+      var max = list.reduce(function (a, r) { return Math.max(a, Number(r.number) || 0); }, 0);
+      return Math.max(max + 1, Number(settings.reqNext) || 1);
+    },
+    /** Recebimentos ligados à requisição */
+    deliveriesOf: function (req, deliveries) { return deliveries.filter(function (d) { return d.requisitionId === req.id; }); },
+    /** 'pending' | 'partial' | 'received' */
+    status: function (req, deliveries) {
+      var linked = deliveries.filter(function (d) { return d.requisitionId === req.id; });
+      if (req.closed || linked.some(function (d) { return d.completes; })) return 'received';
+      return linked.length ? 'partial' : 'pending';
+    },
+    sorted: function (list) { return list.slice().sort(function (a, b) { return (Number(b.number) || 0) - (Number(a.number) || 0); }); },
+    inMonth: inMonth,
+    matches: function (req, q) {
+      q = domain.norm(q);
+      if (!q) return true;
+      return domain.norm([req.number, req.supplier, req.purpose, req.destination].concat(req.items.map(function (i) { return i.description; })).join(' ')).indexOf(q) >= 0;
+    },
+    /** Descrições já usadas (sugestões), com a última unidade */
+    knownItems: function (reqs, dels) {
+      var seen = {}, out = [];
+      reqs.concat(dels).slice().sort(function (a, b) { return a.createdAt < b.createdAt ? 1 : -1; }).forEach(function (r) {
+        r.items.forEach(function (it) {
+          var k = domain.norm(it.description);
+          if (k && !seen[k]) { seen[k] = true; out.push({ value: it.description, extra: String(it.unit || '').toUpperCase() }); }
+        });
+      });
+      return out;
+    },
+    suppliers: function (reqs, dels) { return recentValues(reqs.concat(dels), 'supplier'); },
+    purposes: function (reqs) { return recentValues(reqs, 'purpose'); },
+    destinations: function (reqs) { return recentValues(reqs, 'destination'); }
+  };
+
+  var deliveries = {
+    onDay: onDay,
+    inMonth: inMonth,
+    totalsByDay: function (list) { return totalsByDay(list, function () { return 1; }); },
+    receivers: function (list) { return recentValues(list, 'receivedBy'); }
+  };
+
   App.sections = { monthOf: monthOf };
+  App.requisitions = requisitions;
+  App.deliveries = deliveries;
   App.meals = meals;
   App.overtime = overtime;
   App.tools = tools;

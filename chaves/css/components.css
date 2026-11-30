@@ -692,3 +692,51 @@ body.is-locked .toast.is-visible { transform: translate(-50%, 0) scale(1); }
 .report-card__stat small { font-size: var(--fs-2xs); color: var(--c-muted); }
 
 .link-row { display: flex; justify-content: center; }
+
+/* =========================================================
+   Pedidos de material e materiais recebidos
+   ========================================================= */
+.items-editor { display: flex; flex-direction: column; gap: var(--sp-3); }
+.items-editor__rows { display: flex; flex-direction: column; gap: var(--sp-3); }
+.item-edit { display: flex; flex-direction: column; gap: var(--sp-3); background: var(--c-surface-2); border-radius: var(--r-lg); padding: var(--sp-3); }
+.item-edit .input { background: var(--c-surface); }
+.item-edit__top { display: flex; align-items: center; gap: var(--sp-2); }
+.item-edit__num { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--c-primary); color: var(--c-on-primary); font-size: var(--fs-xs); font-weight: var(--fw-bold); }
+.item-edit__remove { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: var(--c-muted); background: var(--c-surface); transition: transform var(--d-fast) var(--ease-out); }
+.item-edit__remove:active { transform: scale(.88); }
+.item-edit__remove svg.icon { width: 16px; height: 16px; }
+.item-edit__fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2); }
+.item-edit__fields.has-date { grid-template-columns: minmax(0, .8fr) minmax(0, .8fr) minmax(0, 1.4fr); }
+@media (max-width: 380px) { .item-edit__fields.has-date { grid-template-columns: 1fr 1fr; } .item-edit__fields.has-date > :last-child { grid-column: 1 / -1; } }
+.input--select { appearance: none; -webkit-appearance: none; padding-right: var(--sp-3); font-weight: var(--fw-semibold); }
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-2); }
+.field__hint.is-late { color: var(--c-late); font-weight: var(--fw-semibold); }
+
+/* Cartão de requisição */
+.req-card { display: flex; flex-direction: column; gap: var(--sp-3); width: 100%; text-align: left; background: var(--c-surface); border-radius: var(--r-lg); padding: var(--sp-4); box-shadow: var(--shadow-1); transition: transform var(--d-fast) var(--ease-out); }
+.req-card:active { transform: scale(.985); }
+.req-card__head { display: flex; align-items: center; gap: var(--sp-3); }
+.req-card__num { flex: none; min-width: 64px; height: 56px; padding: 0 var(--sp-2); border-radius: var(--r-md); display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--c-primary); color: var(--c-on-primary); font-variant-numeric: tabular-nums; }
+.req-card__num small { font-size: 10px; color: var(--c-on-primary-muted); line-height: 1; }
+.req-card__num strong { font-size: 20px; line-height: 1.15; }
+.req-card__title { font-weight: var(--fw-semibold); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.req-card__sub { font-size: var(--fs-xs); color: var(--c-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.req-card__items { font-size: var(--fs-sm); color: var(--c-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.req-card__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); }
+.badge--pending { background: var(--c-surface-2); color: var(--c-muted); }
+.badge--partial { background: var(--c-peach); color: var(--c-peach-text); }
+
+/* Lista de itens (detalhe) */
+.item-list { display: flex; flex-direction: column; background: var(--c-surface-2); border-radius: var(--r-lg); padding: var(--sp-1) var(--sp-4); }
+.item-line { display: flex; align-items: baseline; gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--c-line); }
+.item-line:first-child { border-top: 0; }
+.item-line__qty { flex: none; min-width: 70px; font-weight: var(--fw-bold); color: var(--c-primary); font-variant-numeric: tabular-nums; }
+.item-line__desc { flex: 1; min-width: 0; font-size: var(--fs-sm); }
+.item-line__date { flex: none; font-size: var(--fs-xs); color: var(--c-muted); }
+.info-list { display: flex; flex-direction: column; }
+.info-row { display: flex; justify-content: space-between; gap: var(--sp-3); padding: var(--sp-2) 0; border-top: 1px solid var(--c-line); font-size: var(--fs-sm); }
+.info-row:first-child { border-top: 0; }
+.info-row span { color: var(--c-muted); }
+.info-row strong { text-align: right; font-weight: var(--fw-semibold); min-width: 0; overflow-wrap: anywhere; }
+.feed-item--requisitions .feed-item__icon { background: var(--c-primary-soft); color: var(--c-primary); }
+.feed-item--deliveries .feed-item__icon { background: var(--c-peach-strong); color: var(--c-peach-text); }

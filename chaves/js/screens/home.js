@@ -50,6 +50,8 @@
     var lateTools = domain.lateMovements(state.loans, now).length;
     var ot = App.overtime, meals = App.meals;
     var otToday = ot.total(ot.onDay(state.overtime, today));
+    var REQ = App.requisitions;
+    var openReqs = state.requisitions.filter(function (r) { return REQ.status(r, state.deliveries) !== 'received'; }).length;
     return h('div', { class: 'service-grid' }, [
       c.serviceTile({ variant: 'dark', icon: 'key', title: 'Chaves', value: (keys.use + keys.late) + ' fora', sub: 'de ' + keys.total + ' chaves',
         alert: lateKeys ? plural(lateKeys, 'retirada atrasada', 'retiradas atrasadas') : null,
@@ -62,7 +64,13 @@
         onOpen: function () { ctx.go('meals'); }, onAdd: function () { App.sheets.meal({ day: today }); } }),
       c.serviceTile({ variant: 'white', icon: 'timer', title: 'Horas extras', value: otToday ? ot.format(otToday) : '0h',
         sub: 'hoje · ' + ot.format(ot.total(ot.inMonth(state.overtime, month))) + ' no mês',
-        onOpen: function () { ctx.go('overtime'); }, onAdd: function () { App.sheets.overtime({ day: today }); } })
+        onOpen: function () { ctx.go('overtime'); }, onAdd: function () { App.sheets.overtime({ day: today }); } }),
+      c.serviceTile({ variant: 'soft', icon: 'clipboard', title: 'Pedidos de material', value: openReqs + (openReqs === 1 ? ' aberto' : ' abertos'),
+        sub: 'próxima Nº ' + REQ.nextNumber(state.requisitions, state.settings),
+        onOpen: function () { ctx.go('requisitions'); }, onAdd: function () { App.sheets.requisition(); } }),
+      c.serviceTile({ variant: 'white', icon: 'truck', title: 'Materiais recebidos', value: String(App.deliveries.onDay(state.deliveries, today).length),
+        sub: 'hoje · ' + App.deliveries.inMonth(state.deliveries, month).length + ' no mês',
+        onOpen: function () { ctx.go('deliveries'); }, onAdd: function () { App.sheets.delivery({ day: today }); } })
     ]);
   }
 

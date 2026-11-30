@@ -108,7 +108,49 @@
     });
   }
 
+  /** Pedidos de material do mês (requisições) */
+  function requisitionsMonth(state, month) {
+    var REQ = App.requisitions, list = REQ.inMonth(state.requisitions, month).sort(function (a, b) { return a.number - b.number; });
+    var st = list.map(function (r) { return REQ.status(r, state.deliveries); });
+    function count(s) { return st.filter(function (x) { return x === s; }).length; }
+    return App.report.table({
+      title: 'Pedidos de Material', period: periodLabel(month), resp: state.settings.resp,
+      summary: [
+        { label: 'Requisições no mês', value: list.length, tone: 'dark' },
+        { label: 'Aguardando', value: count('pending') }, { label: 'Parciais', value: count('partial') }, { label: 'Recebidas', value: count('received') }
+      ],
+      sections: [{ title: 'Requisições', columns: [{ title: 'Nº', w: 0.8 }, { title: 'Data', w: 1.1 }, { title: 'Fornecedor / Para', w: 2.4 }, { title: 'Materiais', w: 5 }, { title: 'Status', w: 1.3 }],
+        rows: list.map(function (r, i) {
+          var s = st[i];
+          return [{ t: String(r.number), bold: true }, D.dm(D.parseDay(r.day)), [r.supplier, r.purpose].filter(Boolean).join(' · ') || '—',
+            r.items.map(REQ.itemText).join('; '), { t: REQ.STATUS[s], bold: true, tone: s === 'received' ? 'ok' : s === 'pending' ? 'late' : null }];
+        }), empty: 'Nenhuma requisição no mês.' }],
+      fileName: 'pedidos-de-material-' + month + '.pdf'
+    });
+  }
+
+  /** Materiais recebidos no mês */
+  function deliveriesMonth(state, month) {
+    var REQ = App.requisitions, list = App.deliveries.inMonth(state.deliveries, month).sort(byDayThenTime);
+    return App.report.table({
+      title: 'Materiais Recebidos', period: periodLabel(month), resp: state.settings.resp,
+      summary: [
+        { label: 'Recebimentos no mês', value: list.length, tone: 'dark' },
+        { label: 'Itens recebidos', value: list.reduce(function (a, d) { return a + d.items.length; }, 0) },
+        { label: 'Ligados a requisições', value: list.filter(function (d) { return d.requisitionId; }).length }
+      ],
+      sections: [{ title: 'Recebimentos dia a dia', columns: [{ title: 'Dia', w: 1.2 }, { title: 'Fornecedor', w: 2 }, { title: 'Materiais', w: 4.6 }, { title: 'NF', w: 1 }, { title: 'Req.', w: 0.8 }, { title: 'Recebido por', w: 1.6 }],
+        rows: list.map(function (d) {
+          var req = d.requisitionId ? state.requisitions.filter(function (r) { return r.id === d.requisitionId; })[0] : null;
+          return [dayLabel(d.day), { t: d.supplier || '—', bold: true }, d.items.map(REQ.itemText).join('; '), d.invoice || '—', req ? String(req.number) : '—', d.receivedBy || '—'];
+        }), empty: 'Nenhum recebimento no mês.' }],
+      fileName: 'materiais-recebidos-' + month + '.pdf'
+    });
+  }
+
   App.report.dayAll = dayAll;
+  App.report.requisitionsMonth = requisitionsMonth;
+  App.report.deliveriesMonth = deliveriesMonth;
   App.report.mealsMonth = mealsMonth;
   App.report.overtimeMonth = overtimeMonth;
   App.report.toolsMonth = toolsMonth;

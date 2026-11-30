@@ -15,11 +15,16 @@ Barra inferior: **Início · PDF · (+) · Histórico · Ajustes**.
 - **Histórico**: tudo o que aconteceu em qualquer dia, com filtro por serviço.
 - **Ajustes**: prédio, andares, backup/restauração e limpeza por seção.
 
-Serviços (abertos pelo Início):
+Serviços (abertos pelo Início — 6 no total):
 - **Chaves**: quem está com cada chave (por pessoa ou por chave), devolução com "Desfazer" e o quadro por andar.
 - **Ferramentas**: saídas com prazo, atrasadas, devolução parcial, catálogo com tipo/marca e histórico.
 - **Marmitas**: entregas por dia e empresa, total do mês por empresa.
 - **Horas extras**: lançamentos por pessoa (início/fim ou total), total do mês por pessoa.
+- **Pedidos de material**: requisições numeradas em sequência (data, itens com quantidade e unidade —
+  UN, KG, PCT, L, M³…, data para utilização, fornecedor, "material para" e obra destino). Cada uma gera o
+  **Excel no modelo da empresa** (`templates/modelo-requisicao.xlsx`), com histórico, busca e "Duplicar".
+- **Materiais recebidos**: o que chegou por dia, quantidade/unidade, fornecedor, nota fiscal e quem recebeu;
+  pode ser ligado a uma requisição, que passa a "Parcial" ou "Recebida".
 
 Numeração padrão: andar + apartamento — 1º andar 11–18 · 10º andar 101–108 · 16º andar 161–168.
 Dados antigos na numeração 101/102… são convertidos automaticamente (101 → 11, 702 → 72, 1205 → 125).
@@ -41,7 +46,10 @@ js/ui/                  dom (helpers/ícones), overlays (folhas arrastáveis, di
                         motion (cascata, FLIP, contadores, anel), components
 js/sheets/              formulários e detalhes: chaves, marmita, hora extra, ferramenta, saída, "+"
 js/screens/             início (painel), pdf, histórico, ajustes, chaves, quadro, ferramentas, marmitas, horas extras
-js/report/              gerador de PDF, relatório diário de chaves, relatório genérico em tabela e mensais
+js/report/              gerador de PDF, relatório diário de chaves, relatório genérico em tabela e mensais,
+                        zip.js + requisition-xlsx.js (Excel da requisição) e requisition-template.js (gerado)
+templates/              modelo de requisição (.xlsx, sem dados pessoais) e o script que gera
+                        js/report/requisition-template.js (rode-o de novo se o modelo mudar)
 js/platform.js          salvar/compartilhar (ponte do APK ou navegador)
 js/actions.js           ações com retorno visual e "Desfazer"
 js/main.js              navegação, modos de animação e inicialização

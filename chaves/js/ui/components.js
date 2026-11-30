@@ -321,13 +321,15 @@
     else if (r.coll === 'loans') App.sheets.loanDetail(r.id);
     else if (r.coll === 'meals') App.sheets.meal({ id: r.id });
     else if (r.coll === 'overtime') App.sheets.overtime({ id: r.id });
+    else if (r.coll === 'requisitions') App.sheets.requisitionDetail(r.id);
+    else if (r.coll === 'deliveries') App.sheets.delivery({ id: r.id });
   }
 
   /** Linha do tempo de movimentações (todos os serviços) */
   function feed(events) {
     var KINDS = App.activity.KINDS;
     return h('div', { class: 'feed' }, events.map(function (ev) {
-      var tag = ev.type === 'in' ? 'Devolução' : ev.type === 'out' ? (ev.kind === 'keys' ? 'Retirada' : 'Saída') : KINDS[ev.kind].label;
+      var tag = ev.type === 'in' ? 'Devolução' : ev.type === 'out' ? (ev.kind === 'keys' ? 'Retirada' : 'Saída') : ev.kind === 'requisitions' ? 'Pedido de material' : ev.kind === 'deliveries' ? 'Material recebido' : KINDS[ev.kind].label;
       return h('button', {
         class: 'feed-item feed-item--' + ev.kind + (ev.type === 'in' ? ' is-in' : ''), type: 'button', 'data-flip': 'ev-' + ev.id,
         onclick: function () { openEvent(ev); }

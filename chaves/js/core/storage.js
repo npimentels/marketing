@@ -4,13 +4,15 @@
   var domain = App.domain;
 
   var STORAGE_KEY = 'controle-chaves.v1';   // mantido para não perder dados existentes
-  var VERSION = 4;
-  var COLLECTIONS = ['movs', 'meals', 'overtime', 'tools', 'loans'];
+  var VERSION = 5;
+  var COLLECTIONS = ['movs', 'meals', 'overtime', 'tools', 'loans', 'requisitions', 'deliveries'];
+  var DEFAULT_DESTINATION = 'AMARILIS';   // "Obra destino" do modelo de requisição
+  var DEFAULT_NEXT_REQ = 189;              // o modelo recebido era a requisição 188
 
   function defaultFloors() { return domain.generateFloors(1, 16, 8); }
 
   function freshState() {
-    var s = { version: VERSION, settings: { place: '', floors: defaultFloors(), resp: '', lastBackupAt: null } };
+    var s = { version: VERSION, settings: { place: '', floors: defaultFloors(), resp: '', lastBackupAt: null, reqDestination: DEFAULT_DESTINATION, reqNext: DEFAULT_NEXT_REQ } };
     COLLECTIONS.forEach(function (c) { s[c] = []; });
     return s;
   }
@@ -72,6 +74,8 @@
     COLLECTIONS.forEach(function (c) { if (!Array.isArray(s[c])) s[c] = []; });   // v4: novas seções
     s.movs.concat(s.loans).forEach(function (m) { m.returned = m.returned || {}; m.events = m.events || []; });
     if (s.settings.lastBackupAt === undefined) s.settings.lastBackupAt = null;
+    if (s.settings.reqDestination === undefined) s.settings.reqDestination = DEFAULT_DESTINATION;   // v5
+    if (!s.settings.reqNext) s.settings.reqNext = DEFAULT_NEXT_REQ;
     s.version = VERSION;
     return s;
   }

@@ -21,6 +21,8 @@
     tools: { tab: 'home', order: 4, parent: 'home' },
     meals: { tab: 'home', order: 4, parent: 'home' },
     overtime: { tab: 'home', order: 4, parent: 'home' },
+    requisitions: { tab: 'home', order: 4, parent: 'home' },
+    deliveries: { tab: 'home', order: 4, parent: 'home' },
     board: { tab: 'home', order: 5, parent: 'keys' }
   };
 
@@ -36,6 +38,8 @@
     boardOnlyOut: false,
     reportOlder: true,
     historyKind: '',
+    reqFilter: 'open',
+    reqSearch: '',
     toolsTab: 'out',
     toolsType: '',
     toolsBrand: '',

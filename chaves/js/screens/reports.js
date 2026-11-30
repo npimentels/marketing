@@ -42,7 +42,13 @@
         build: function () { resp(); return App.report.mealsMonth(store.state, month); } }),
       c.reportCard({ icon: 'timer', title: 'Horas extras do mês', period: monthName,
         stat: ot.format(ot.total(ot.inMonth(state.overtime, month))), statLabel: 'no mês',
-        build: function () { resp(); return App.report.overtimeMonth(store.state, month); } })
+        build: function () { resp(); return App.report.overtimeMonth(store.state, month); } }),
+      c.reportCard({ icon: 'clipboard', title: 'Pedidos de material do mês', period: monthName + ' · o Excel de cada requisição fica em Pedidos',
+        stat: String(App.requisitions.inMonth(state.requisitions, month).length), statLabel: 'requisições',
+        build: function () { resp(); return App.report.requisitionsMonth(store.state, month); } }),
+      c.reportCard({ icon: 'truck', title: 'Materiais recebidos do mês', period: monthName,
+        stat: String(App.deliveries.inMonth(state.deliveries, month).length), statLabel: 'recebimentos',
+        build: function () { resp(); return App.report.deliveriesMonth(store.state, month); } })
     ];
 
     var blocks = [
@@ -51,7 +57,7 @@
       c.sectionHead('Diários', dayName),
       cards[0], cards[1],
       c.sectionHead('Mensais', monthName),
-      cards[2], cards[3], cards[4]
+      cards[2], cards[3], cards[4], cards[5], cards[6]
     ];
     App.dom.append(root, [
       c.header('Relatórios em PDF', 'Gerar', 'relatórios'),
