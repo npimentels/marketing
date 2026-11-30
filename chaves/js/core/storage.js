@@ -4,8 +4,8 @@
   var domain = App.domain;
 
   var STORAGE_KEY = 'controle-chaves.v1';   // mantido para não perder dados existentes
-  var VERSION = 5;
-  var COLLECTIONS = ['movs', 'meals', 'overtime', 'tools', 'loans', 'requisitions', 'deliveries'];
+  var VERSION = 6;
+  var COLLECTIONS = ['movs', 'meals', 'overtime', 'tools', 'loans', 'requisitions', 'deliveries', 'diary'];
   var DEFAULT_DESTINATION = 'AMARILIS';   // "Obra destino" do modelo de requisição
   var DEFAULT_NEXT_REQ = 189;              // o modelo recebido era a requisição 188
 

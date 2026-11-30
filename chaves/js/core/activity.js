@@ -15,10 +15,18 @@
     meals: { label: 'Marmitas', icon: 'meal' },
     overtime: { label: 'Horas extras', icon: 'timer' },
     requisitions: { label: 'Pedidos', icon: 'clipboard' },
-    deliveries: { label: 'Recebidos', icon: 'truck' }
+    deliveries: { label: 'Recebidos', icon: 'truck' },
+    diary: { label: 'Diário', icon: 'note' }
   };
 
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+
+  /** Dia + 'HH:MM' no horário local -> ISO em UTC (mesmo formato dos outros eventos, para ordenar certo) */
+  function localIso(day, hhmm) {
+    var d = D.parseDay(day), p = String(hhmm || '12:00').split(':');
+    d.setHours(+p[0] || 0, +p[1] || 0, 0, 0);
+    return d.toISOString();
+  }
 
   /** Eventos de retirada/devolução (chaves e ferramentas usam o mesmo modelo) */
   function checkoutEvents(list, kind, day, describe, now) {
@@ -42,7 +50,7 @@
   function dayEntries(list, kind, day, describe) {
     return list.filter(function (x) { return x.day === day; }).map(function (x) {
       var sameDay = D.dayKey(x.createdAt) === day;
-      return { id: kind + '-' + x.id, kind: kind, type: 'add', at: sameDay ? x.createdAt : day + 'T12:00:00', timeKnown: sameDay,
+      return { id: kind + '-' + x.id, kind: kind, type: 'add', at: sameDay ? x.createdAt : localIso(day, '12:00'), timeKnown: sameDay,
         title: describe(x).title, text: describe(x).text, late: false, ref: { coll: kind, id: x.id } };
     });
   }
@@ -67,6 +75,11 @@
       .concat(dayEntries(state.requisitions, 'requisitions', day, function (x) {
         return { title: 'Requisição Nº ' + x.number, text: App.requisitions.itemsSummary(x.items, 2) };
       }))
+      .concat(state.diary.filter(function (x) { return x.day === day; }).map(function (x) {
+        // anotações têm horário próprio (o que a pessoa informou)
+        return { id: 'diary-' + x.id, kind: 'diary', type: 'add', at: localIso(day, x.time), timeKnown: true, category: x.category,
+          title: App.diary.title(x), text: x.important ? 'Importante' : '', late: false, ref: { coll: 'diary', id: x.id } };
+      }))
       .concat(dayEntries(state.deliveries, 'deliveries', day, function (x) {
         var req = x.requisitionId ? state.requisitions.filter(function (r) { return r.id === x.requisitionId; })[0] : null;
         return { title: x.supplier || 'Material recebido', text: App.requisitions.itemsSummary(x.items, 2) + (req ? ' · Req. ' + req.number : '') };
@@ -76,7 +89,7 @@
 
   /** Contagem por serviço: { keys: n, tools: n, meals: n, overtime: n, all: n } */
   function countByKind(events) {
-    var c = { keys: 0, tools: 0, meals: 0, overtime: 0, requisitions: 0, deliveries: 0, all: events.length };
+    var c = { keys: 0, tools: 0, meals: 0, overtime: 0, requisitions: 0, deliveries: 0, diary: 0, all: events.length };
     events.forEach(function (e) { c[e.kind]++; });
     return c;
   }
@@ -89,7 +102,7 @@
       mark(D.dayKey(m.createdAt));
       m.events.forEach(function (e) { if (e.type === 'return') mark(D.dayKey(e.at)); });
     });
-    state.meals.concat(state.overtime, state.requisitions, state.deliveries).forEach(function (x) { mark(x.day); });
+    state.meals.concat(state.overtime, state.requisitions, state.deliveries, state.diary).forEach(function (x) { mark(x.day); });
     return marks;
   }
 

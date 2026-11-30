@@ -48,7 +48,10 @@
         build: function () { resp(); return App.report.requisitionsMonth(store.state, month); } }),
       c.reportCard({ icon: 'truck', title: 'Materiais recebidos do mês', period: monthName,
         stat: String(App.deliveries.inMonth(state.deliveries, month).length), statLabel: 'recebimentos',
-        build: function () { resp(); return App.report.deliveriesMonth(store.state, month); } })
+        build: function () { resp(); return App.report.deliveriesMonth(store.state, month); } }),
+      c.reportCard({ icon: 'note', title: 'Diário de obra do mês', period: monthName,
+        stat: String(App.diary.inMonth(state.diary, month).length), statLabel: 'anotações',
+        build: function () { resp(); return App.report.diaryMonth(store.state, month); } })
     ];
 
     var blocks = [
@@ -57,7 +60,7 @@
       c.sectionHead('Diários', dayName),
       cards[0], cards[1],
       c.sectionHead('Mensais', monthName),
-      cards[2], cards[3], cards[4], cards[5], cards[6]
+      cards[2], cards[3], cards[4], cards[5], cards[6], cards[7]
     ];
     App.dom.append(root, [
       c.header('Relatórios em PDF', 'Gerar', 'relatórios'),

@@ -4,7 +4,7 @@
   var h = App.dom.h, icon = App.dom.icon, D = App.dates;
   var store = App.store, domain = App.domain, storage = App.storage, ui = App.ui, c = App.ui.c, platform = App.platform;
 
-  var APP_VERSION = '6.0';
+  var APP_VERSION = '7.0';
 
   function numberInput(value, min) {
     return h('input', { class: 'input', type: 'number', inputmode: 'numeric', min: String(min), value: String(value) });
@@ -63,7 +63,7 @@
           var data;
           try { data = storage.fromBackup(reader.result); }
           catch (err) { ui.toast('Arquivo de backup inválido', { tone: 'error' }); return; }
-          ui.confirm({ title: 'Restaurar backup?', text: 'Os dados atuais serão substituídos pelo arquivo: ' + data.movs.length + ' retiradas de chaves, ' + data.meals.length + ' entregas de marmitas, ' + data.overtime.length + ' horas extras, ' + data.tools.length + ' ferramentas, ' + data.requisitions.length + ' requisições e ' + data.deliveries.length + ' recebimentos.', confirmLabel: 'Restaurar' })
+          ui.confirm({ title: 'Restaurar backup?', text: 'Os dados atuais serão substituídos pelo arquivo: ' + data.movs.length + ' retiradas de chaves, ' + data.meals.length + ' entregas de marmitas, ' + data.overtime.length + ' horas extras, ' + data.tools.length + ' ferramentas, ' + data.requisitions.length + ' requisições, ' + data.deliveries.length + ' recebimentos e ' + data.diary.length + ' anotações do diário.', confirmLabel: 'Restaurar' })
             .then(function (ok) { if (ok) { store.replaceAll(data); ui.toast('Backup restaurado', { tone: 'ok' }); } });
         };
         reader.readAsText(file);
@@ -119,7 +119,7 @@
           h('div', { class: 'btn-row btn-row--wrap' }, [
             ['movs', 'retiradas de chaves', 'Chaves'], ['meals', 'entregas de marmitas', 'Marmitas'],
             ['overtime', 'horas extras', 'Horas extras'], ['loans', 'saídas de ferramentas', 'Ferramentas'],
-            ['requisitions', 'requisições', 'Pedidos'], ['deliveries', 'recebimentos', 'Recebidos']
+            ['requisitions', 'requisições', 'Pedidos'], ['deliveries', 'recebimentos', 'Recebidos'], ['diary', 'anotações do diário', 'Diário']
           ].map(function (x) {
             return h('button', { class: 'btn btn--danger btn--sm', type: 'button', onclick: function () { clearSection(x[0], x[1]); } }, [icon('trash'), x[2]]);
           }))

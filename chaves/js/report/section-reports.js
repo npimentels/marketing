@@ -148,7 +148,27 @@
     });
   }
 
+  /** Diário de obra do mês */
+  function diaryMonth(state, month) {
+    var list = App.diary.inMonth(state.diary, month), days = {};
+    list.forEach(function (x) { days[x.day] = true; });
+    return App.report.table({
+      title: 'Diário de Obra', period: periodLabel(month), resp: state.settings.resp,
+      summary: [
+        { label: 'Anotações no mês', value: list.length, tone: 'dark' },
+        { label: 'Dias com anotação', value: Object.keys(days).length },
+        { label: 'Importantes', value: list.filter(function (x) { return x.important; }).length }
+      ],
+      sections: [{ title: 'Anotações dia a dia', columns: [{ title: 'Dia', w: 1.2 }, { title: 'Hora', w: 0.8 }, { title: 'Tipo', w: 1.6 }, { title: 'Anotação', w: 7 }],
+        rows: list.map(function (x) {
+          return [dayLabel(x.day), x.time, { t: x.category + (x.important ? ' (!)' : ''), bold: x.important, tone: x.important ? 'late' : null }, x.text];
+        }), empty: 'Nenhuma anotação no mês.' }],
+      fileName: 'diario-de-obra-' + month + '.pdf'
+    });
+  }
+
   App.report.dayAll = dayAll;
+  App.report.diaryMonth = diaryMonth;
   App.report.requisitionsMonth = requisitionsMonth;
   App.report.deliveriesMonth = deliveriesMonth;
   App.report.mealsMonth = mealsMonth;

@@ -195,7 +195,26 @@
     receivers: function (list) { return recentValues(list, 'receivedBy'); }
   };
 
+  // ---------- Diário de obra ----------
+  /* Anotação: { id, day, time: 'HH:MM', category, text, important, createdAt } */
+  var DIARY_CATEGORIES = ['Anotação', 'Serviço executado', 'Ocorrência', 'Visita', 'Clima', 'Segurança', 'Pendência'];
+  function byDayTime(a, b) { return a.day === b.day ? (a.time < b.time ? -1 : a.time > b.time ? 1 : 0) : a.day < b.day ? -1 : 1; }
+  var diary = {
+    CATEGORIES: DIARY_CATEGORIES,
+    onDay: function (list, day) { return list.filter(function (x) { return x.day === day; }).sort(byDayTime); },
+    inMonth: function (list, month) { return inMonth(list, month).sort(byDayTime); },
+    totalsByDay: function (list) { return totalsByDay(list, function () { return 1; }); },
+    search: function (list, q) {
+      q = domain.norm(q);
+      return list.filter(function (x) { return domain.norm(x.category + ' ' + x.text).indexOf(q) >= 0; })
+        .sort(function (a, b) { return -byDayTime(a, b); });
+    },
+    /** Primeira linha (resumo) de uma anotação */
+    title: function (x) { var t = String(x.text || '').split('\n')[0].trim(); return t.length > 80 ? t.slice(0, 78) + '…' : t; }
+  };
+
   App.sections = { monthOf: monthOf };
+  App.diary = diary;
   App.requisitions = requisitions;
   App.deliveries = deliveries;
   App.meals = meals;

@@ -740,3 +740,21 @@ body.is-locked .toast.is-visible { transform: translate(-50%, 0) scale(1); }
 .info-row strong { text-align: right; font-weight: var(--fw-semibold); min-width: 0; overflow-wrap: anywhere; }
 .feed-item--requisitions .feed-item__icon { background: var(--c-primary-soft); color: var(--c-primary); }
 .feed-item--deliveries .feed-item__icon { background: var(--c-peach-strong); color: var(--c-peach-text); }
+
+/* ---------- Diário de obra ---------- */
+.diary-text { min-height: 150px; font-size: var(--fs-md); }
+.note-card { display: flex; flex-direction: column; gap: var(--sp-2); width: 100%; text-align: left; background: var(--c-surface); border-radius: var(--r-lg); padding: var(--sp-4); box-shadow: var(--shadow-1); transition: transform var(--d-fast) var(--ease-out); }
+.note-card:active { transform: scale(.985); }
+.note-card.is-important { box-shadow: inset 4px 0 0 var(--c-accent), var(--shadow-1); }
+.note-card__top { display: flex; align-items: center; gap: var(--sp-2); }
+.note-card__time { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--c-primary); font-variant-numeric: tabular-nums; }
+.note-card__tag { font-size: var(--fs-2xs); font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: .06em; color: var(--c-peach-text); background: var(--c-peach); border-radius: var(--r-pill); padding: 3px 9px; }
+.note-card__star { margin-left: auto; color: var(--c-accent); display: grid; }
+.note-card__star svg.icon { width: 18px; height: 18px; fill: currentColor; }
+.note-card__text { font-size: var(--fs-sm); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.service-tile--wide { grid-column: 1 / -1; }
+.service-tile--wide .service-tile__main { min-height: 0; flex-direction: row; flex-wrap: wrap; align-items: center; column-gap: var(--sp-3); padding-right: 64px; }
+.service-tile--wide .service-tile__icon { margin-bottom: 0; }
+.service-tile--wide .service-tile__title { flex: 1; min-width: 0; }
+.service-tile--wide .service-tile__value, .service-tile--wide .service-tile__sub { flex-basis: 100%; padding-left: 54px; }
+.feed-item--diary .feed-item__icon { background: var(--c-surface-2); color: var(--c-accent); }

@@ -323,13 +323,14 @@
     else if (r.coll === 'overtime') App.sheets.overtime({ id: r.id });
     else if (r.coll === 'requisitions') App.sheets.requisitionDetail(r.id);
     else if (r.coll === 'deliveries') App.sheets.delivery({ id: r.id });
+    else if (r.coll === 'diary') App.sheets.diary({ id: r.id });
   }
 
   /** Linha do tempo de movimentações (todos os serviços) */
   function feed(events) {
     var KINDS = App.activity.KINDS;
     return h('div', { class: 'feed' }, events.map(function (ev) {
-      var tag = ev.type === 'in' ? 'Devolução' : ev.type === 'out' ? (ev.kind === 'keys' ? 'Retirada' : 'Saída') : ev.kind === 'requisitions' ? 'Pedido de material' : ev.kind === 'deliveries' ? 'Material recebido' : KINDS[ev.kind].label;
+      var tag = ev.type === 'in' ? 'Devolução' : ev.type === 'out' ? (ev.kind === 'keys' ? 'Retirada' : 'Saída') : ev.kind === 'requisitions' ? 'Pedido de material' : ev.kind === 'deliveries' ? 'Material recebido' : ev.kind === 'diary' ? 'Diário · ' + ev.category : KINDS[ev.kind].label;
       return h('button', {
         class: 'feed-item feed-item--' + ev.kind + (ev.type === 'in' ? ' is-in' : ''), type: 'button', 'data-flip': 'ev-' + ev.id,
         onclick: function () { openEvent(ev); }
@@ -350,7 +351,7 @@
 
   /** Cartão de serviço do Início (com atalho "+") */
   function serviceTile(o) {
-    return h('div', { class: 'service-tile service-tile--' + o.variant }, [
+    return h('div', { class: 'service-tile service-tile--' + o.variant + (o.wide ? ' service-tile--wide' : '') }, [
       h('button', { class: 'service-tile__main', type: 'button', onclick: o.onOpen, 'aria-label': 'Abrir ' + o.title }, [
         h('span', { class: 'service-tile__icon' }, [icon(o.icon)]),
         h('span', { class: 'service-tile__title', text: o.title }),
