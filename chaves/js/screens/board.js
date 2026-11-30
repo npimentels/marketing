@@ -100,7 +100,7 @@
     ];
 
     App.dom.append(root, [
-      c.header(floors.length + ' andares · ' + counts.total + ' chaves', 'Quadro de', 'chaves'),
+      c.header(floors.length + ' andares · ' + counts.total + ' chaves', 'Quadro de', 'chaves', null, ctx.back),
       h('div', { class: 'stack stack--lg' }, intro.concat([
         floorCards.length ? h('div', { class: 'floor-strip' }, [chipStrip]) : null,
         h('div', { class: 'stack' }, content)
@@ -115,5 +115,5 @@
   }
 
   App.screens = App.screens || {};
-  App.screens.board = { render: render, fab: function () { App.sheets.checkout(); } };
+  App.screens.board = { render: render };
 })(window.App = window.App || {});

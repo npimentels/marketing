@@ -81,6 +81,34 @@
     });
   }
 
+  /** Resumo do dia com os 4 serviços */
+  function dayAll(state, day) {
+    var events = App.activity.forDay(state, day).slice().reverse();
+    var counts = App.activity.countByKind(events);
+    var KINDS = App.activity.KINDS;
+    var late = App.activity.lateItems(state, new Date());
+    return App.report.table({
+      title: 'Resumo do Dia', period: D.longDate(day), resp: state.settings.resp,
+      summary: [
+        { label: 'Movimentações', value: counts.all, tone: 'dark' },
+        { label: 'Chaves', value: counts.keys }, { label: 'Ferramentas', value: counts.tools },
+        { label: 'Marmitas', value: counts.meals }, { label: 'Horas extras', value: counts.overtime }
+      ],
+      sections: [
+        { title: 'Movimentações do dia', columns: [{ title: 'Hora', w: 0.9 }, { title: 'Serviço', w: 1.5 }, { title: 'Tipo', w: 1.2 }, { title: 'Quem', w: 2.4 }, { title: 'Detalhe', w: 4.5 }],
+          rows: events.map(function (e) {
+            var type = e.type === 'in' ? { t: 'Devolução', tone: 'ok' } : e.type === 'out' ? (e.kind === 'keys' ? 'Retirada' : 'Saída') : 'Registro';
+            return [e.timeKnown ? D.hm(e.at) : '—', KINDS[e.kind].label, type, { t: e.title, bold: true }, e.text];
+          }), empty: 'Nenhuma movimentação neste dia.' },
+        { title: 'Atrasados no momento da emissão', columns: [{ title: 'Serviço', w: 1.5 }, { title: 'Quem', w: 2.6 }, { title: 'Itens', w: 4.4 }, { title: 'Desde', w: 1.5 }],
+          rows: late.map(function (it) { return [KINDS[it.kind].label, { t: it.m.name, bold: true }, { t: it.text, tone: 'late' }, D.when(it.m.createdAt)]; }),
+          empty: 'Nada atrasado.' }
+      ],
+      fileName: 'resumo-do-dia-' + day + '.pdf'
+    });
+  }
+
+  App.report.dayAll = dayAll;
   App.report.mealsMonth = mealsMonth;
   App.report.overtimeMonth = overtimeMonth;
   App.report.toolsMonth = toolsMonth;

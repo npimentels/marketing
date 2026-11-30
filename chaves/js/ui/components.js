@@ -312,10 +312,89 @@
     ]);
   }
 
+  // ---------- Painel / histórico ----------
+
+  /** Abre o detalhe certo de um evento da linha do tempo */
+  function openEvent(ev) {
+    var r = ev.ref;
+    if (r.coll === 'movs') App.sheets.movement(r.id);
+    else if (r.coll === 'loans') App.sheets.loanDetail(r.id);
+    else if (r.coll === 'meals') App.sheets.meal({ id: r.id });
+    else if (r.coll === 'overtime') App.sheets.overtime({ id: r.id });
+  }
+
+  /** Linha do tempo de movimentações (todos os serviços) */
+  function feed(events) {
+    var KINDS = App.activity.KINDS;
+    return h('div', { class: 'feed' }, events.map(function (ev) {
+      var tag = ev.type === 'in' ? 'Devolução' : ev.type === 'out' ? (ev.kind === 'keys' ? 'Retirada' : 'Saída') : KINDS[ev.kind].label;
+      return h('button', {
+        class: 'feed-item feed-item--' + ev.kind + (ev.type === 'in' ? ' is-in' : ''), type: 'button', 'data-flip': 'ev-' + ev.id,
+        onclick: function () { openEvent(ev); }
+      }, [
+        h('span', { class: 'feed-item__icon' }, [icon(KINDS[ev.kind].icon), ev.type === 'in' ? h('span', { class: 'feed-item__check' }, [icon('check')]) : null]),
+        h('div', { class: 'feed-item__main' }, [
+          h('div', { class: 'feed-item__top' }, [
+            h('span', { class: 'feed-item__tag', text: tag }),
+            ev.late && ev.type === 'out' ? h('span', { class: 'badge badge--late', text: 'Atrasada' }) : null
+          ]),
+          h('div', { class: 'feed-item__title', text: ev.title }),
+          h('div', { class: 'feed-item__text', text: ev.text })
+        ]),
+        h('span', { class: 'feed-item__time', text: ev.timeKnown ? D.hm(ev.at) : '' })
+      ]);
+    }));
+  }
+
+  /** Cartão de serviço do Início (com atalho "+") */
+  function serviceTile(o) {
+    return h('div', { class: 'service-tile service-tile--' + o.variant }, [
+      h('button', { class: 'service-tile__main', type: 'button', onclick: o.onOpen, 'aria-label': 'Abrir ' + o.title }, [
+        h('span', { class: 'service-tile__icon' }, [icon(o.icon)]),
+        h('span', { class: 'service-tile__title', text: o.title }),
+        h('span', { class: 'service-tile__value', text: o.value }),
+        h('span', { class: 'service-tile__sub' + (o.alert ? ' is-late' : ''), text: o.alert || o.sub })
+      ]),
+      h('button', { class: 'service-tile__add', type: 'button', 'aria-label': 'Registrar em ' + o.title, onclick: o.onAdd }, [icon('plus')])
+    ]);
+  }
+
+  /** Cartão de relatório PDF: título, período, número e botões */
+  function reportCard(o) {
+    return h('section', { class: 'report-card' }, [
+      h('div', { class: 'report-card__head' }, [
+        h('span', { class: 'report-card__icon' }, [icon(o.icon)]),
+        h('div', { class: 'grow' }, [h('div', { class: 'report-card__title', text: o.title }), h('div', { class: 'report-card__period', text: o.period })]),
+        h('div', { class: 'report-card__stat' }, [h('strong', { text: o.stat }), h('small', { text: o.statLabel })])
+      ]),
+      o.extra || null,
+      h('div', { class: 'btn-row' }, [
+        h('button', { class: 'btn btn--accent btn--sm', type: 'button', onclick: function () { var r = o.build(); App.platform.saveFile(r.bytes, r.name, 'application/pdf'); } }, [icon('download'), 'Baixar']),
+        h('button', { class: 'btn btn--outline btn--sm', type: 'button', onclick: function () { var r = o.build(); App.platform.shareFile(r.bytes, r.name, 'application/pdf', o.title); } }, [icon('share'), 'Compartilhar'])
+      ])
+    ]);
+  }
+
+  /** Aviso para exportar backup (dados ficam só no celular). null se o backup é recente. */
+  function backupNotice(settings) {
+    var last = settings.lastBackupAt;
+    var days = last ? D.daysBetween(D.dayKey(last), D.today()) : null;
+    if (last && days < 7) return null;
+    return h('div', { class: 'notice' }, [
+      h('span', { class: 'notice__icon' }, [icon('shield')]),
+      h('div', { class: 'notice__text' }, [
+        h('strong', { text: 'Faça um backup' }),
+        h('span', { text: last ? 'Último há ' + days + ' dias. Os dados ficam só neste celular.' : 'Os dados ficam só neste celular.' })
+      ]),
+      h('button', { class: 'btn btn--accent btn--sm', type: 'button', text: 'Exportar', onclick: function () { App.actions.exportBackup(); } })
+    ]);
+  }
+
   App.ui.c = {
     header: header, iconButton: iconButton, stat: stat, chip: chip, segmented: segmented, sectionHead: sectionHead,
     avatar: avatar, statusText: statusText, statusBadge: statusBadge, keyTags: keyTags, movementCard: movementCard,
     keyRow: keyRow, keyTile: keyTile, emptyState: emptyState, field: field, stepTitle: stepTitle,
-    planner: planner, stepper: stepper, barList: barList, suggestions: suggestions
+    planner: planner, stepper: stepper, barList: barList, suggestions: suggestions,
+    feed: feed, openEvent: openEvent, serviceTile: serviceTile, reportCard: reportCard, backupNotice: backupNotice
   };
 })(window.App = window.App || {});

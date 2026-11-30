@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Ícone: caixa de almoxarifado sobre o laranja do app -->
-  <rect width="512" height="512" fill="#F4A443"/>
-  <g stroke="#1E4D5C" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Ícone: caixa de almoxarifado sobre o verde do app -->
+  <rect width="512" height="512" fill="#2DAA68"/>
+  <g stroke="#17503C" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
     <path d="M256 268 L120 200 L120 334 L256 402 Z" fill="#FFFFFF"/>
-    <path d="M256 268 L392 200 L392 334 L256 402 Z" fill="#FFE0C2"/>
-    <path d="M256 132 L392 200 L256 268 L120 200 Z" fill="#FFF4E8"/>
+    <path d="M256 268 L392 200 L392 334 L256 402 Z" fill="#CBEBD7"/>
+    <path d="M256 132 L392 200 L256 268 L120 200 Z" fill="#EEF9F2"/>
     <path d="M188 166 L324 234 L324 290" fill="none"/>
     <path d="M150 300 L196 323" fill="none" stroke-width="12"/>
   </g>

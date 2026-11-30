@@ -56,5 +56,5 @@
   }
 
   App.screens = App.screens || {};
-  App.screens.meals = { render: render, fab: function (ctx) { App.sheets.meal({ day: ctx.view.date }); } };
+  App.screens.meals = { render: render };
 })(window.App = window.App || {});

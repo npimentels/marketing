@@ -8,16 +8,20 @@
   'use strict';
   var $ = App.dom.$, clear = App.dom.clear, D = App.dates, ui = App.ui, store = App.store, motion = App.motion, domain = App.domain;
 
-  /** Tela -> aba destacada e posição (define o lado da transição) */
+  /**
+   * Tela -> aba destacada, posição (define o lado da transição) e tela "pai" (voltar).
+   * Abas: Início · PDF · (+) · Histórico · Ajustes. Os 4 serviços abrem a partir do Início.
+   */
   var SCREENS = {
     home: { tab: 'home', order: 0 },
-    board: { tab: 'board', order: 1 },
-    report: { tab: 'report', order: 2 },
-    more: { tab: 'more', order: 3 },
-    meals: { tab: 'more', order: 4, parent: 'more' },
-    overtime: { tab: 'more', order: 4, parent: 'more' },
-    tools: { tab: 'more', order: 4, parent: 'more' },
-    settings: { tab: 'more', order: 4, parent: 'more' }
+    reports: { tab: 'reports', order: 1 },
+    history: { tab: 'history', order: 2 },
+    settings: { tab: 'settings', order: 3 },
+    keys: { tab: 'home', order: 4, parent: 'home' },
+    tools: { tab: 'home', order: 4, parent: 'home' },
+    meals: { tab: 'home', order: 4, parent: 'home' },
+    overtime: { tab: 'home', order: 4, parent: 'home' },
+    board: { tab: 'home', order: 5, parent: 'keys' }
   };
 
   /** Estado da interface (não é gravado) */
@@ -31,6 +35,7 @@
     showReturned: false,
     boardOnlyOut: false,
     reportOlder: true,
+    historyKind: '',
     toolsTab: 'out',
     toolsType: '',
     toolsBrand: '',
@@ -78,10 +83,9 @@
       t.setAttribute('aria-current', active ? 'page' : 'false');
     });
     placeIndicator(animate);
-    // número de atrasos (chaves + ferramentas) na aba correspondente
+    // número de atrasos (chaves + ferramentas) no Início
     var now = new Date();
-    setBadge('home', domain.lateMovements(store.state.movs, now).length);
-    setBadge('more', domain.lateMovements(store.state.loans, now).length);
+    setBadge('home', domain.lateMovements(store.state.movs, now).length + domain.lateMovements(store.state.loans, now).length);
   }
 
   function setBadge(tab, n) {
@@ -131,11 +135,8 @@
   document.querySelectorAll('.tab').forEach(function (t) {
     t.addEventListener('click', function () { go(t.dataset.tab); });
   });
-  /** O "+" faz o cadastro da tela atual; nas outras, pergunta o que registrar */
-  $('fab').addEventListener('click', function () {
-    var screen = App.screens[view.name];
-    if (screen.fab) screen.fab(ctx); else App.sheets.quickAdd(ctx);
-  });
+  /** O "+" sempre oferece os 4 registros (chaves, ferramentas, marmitas, horas extras) */
+  $('fab').addEventListener('click', function () { App.sheets.quickAdd(ctx); });
   window.addEventListener('resize', function () { placeIndicator(false); });
 
   store.subscribe(function () { render('update'); });

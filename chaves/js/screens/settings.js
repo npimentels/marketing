@@ -4,7 +4,7 @@
   var h = App.dom.h, icon = App.dom.icon, D = App.dates;
   var store = App.store, domain = App.domain, storage = App.storage, ui = App.ui, c = App.ui.c, platform = App.platform;
 
-  var APP_VERSION = '4.1';
+  var APP_VERSION = '5.0';
 
   function numberInput(value, min) {
     return h('input', { class: 'input', type: 'number', inputmode: 'numeric', min: String(min), value: String(value) });
@@ -68,8 +68,9 @@
 
     var blocks;
     App.dom.append(root, [
-      c.header('Configurações', 'Ajustes do', 'app', null, ctx.back),
+      c.header('Configurações', 'Ajustes do', 'app'),
       h('div', { class: 'stack stack--lg' }, blocks = [
+        c.backupNotice(store.state.settings),
         h('section', { class: 'card stack' }, [
           h('h2', { class: 'card__title', text: 'Local' }),
           c.field('Nome do prédio ou serviço', placeInput, 'Aparece no topo e no relatório.')

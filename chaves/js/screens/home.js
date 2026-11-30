@@ -1,146 +1,118 @@
 /* =========================================================
-   Tela Início — quem está com cada chave, agora.
-   Duas visões: por pessoa (cartões) e por chave (lista).
+   Início — painel do almoxarifado: resumo do dia, os 4 serviços
+   (Chaves, Ferramentas, Marmitas, Horas extras), o que precisa de
+   atenção e as movimentações de hoje.
    ========================================================= */
 (function (App) {
   'use strict';
-  var h = App.dom.h, icon = App.dom.icon, clear = App.dom.clear, D = App.dates;
-  var store = App.store, domain = App.domain, c = App.ui.c, motion = App.motion;
+  var h = App.dom.h, icon = App.dom.icon, D = App.dates;
+  var store = App.store, domain = App.domain, c = App.ui.c, motion = App.motion, activity = App.activity;
 
-  function listFor(filter, movs, now) {
-    if (filter === 'late') return domain.lateMovements(movs, now);
-    if (filter === 'returned') return domain.returnedOn(movs, D.today());
-    return domain.openMovements(movs);
+  var FEED_LIMIT = 8;
+
+  function greeting(now) {
+    var hr = now.getHours();
+    return hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
   }
+  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
 
-  /** Linhas "chave -> pessoa", em ordem de andar */
-  function keyRowsFor(list, filter, floors, now) {
-    var pairs = [];
-    list.forEach(function (m) {
-      var keys = filter === 'returned' ? domain.returnedKeys(m) : domain.openKeys(m);
-      keys.forEach(function (k) { pairs.push({ key: k, m: m }); });
-    });
-    var order = domain.sortKeys(pairs.map(function (p) { return p.key; }), floors);
-    pairs.sort(function (a, b) { return order.indexOf(a.key) - order.indexOf(b.key); });
-    return pairs.map(function (p) { return c.keyRow(p.key, p.m, now, function () { App.sheets.key(p.key); }); });
-  }
-
-  function hero(state, counts, ctx) {
-    var out = counts.use + counts.late;
-    var people = domain.openMovements(state.movs).length;
-    var fraction = counts.total ? counts.available / counts.total : 1;
+  /** Resumo do dia + anel com o quanto está no lugar (chaves e ferramentas) */
+  function hero(state, events, ctx, now) {
+    var keys = domain.boardCounts(state, now);
+    var toolHolders = domain.keyHolders(state.loans);
+    var toolsOut = state.tools.filter(function (t) { return toolHolders[t.id]; }).length;
+    var lateCount = activity.lateItems(state, now).length;
+    var total = keys.total + state.tools.length, inPlace = keys.available + (state.tools.length - toolsOut);
+    var fraction = total ? inPlace / total : 1;
     var countEl = h('strong');
-    motion.count(countEl, 'home-out', out, ctx.mode === 'nav');
-    var text = out === 0 ? 'Todas as chaves estão no quadro'
-      : people + (people === 1 ? ' pessoa' : ' pessoas') + (counts.late ? ' · ' + counts.late + (counts.late === 1 ? ' atrasada' : ' atrasadas') : ' · nenhuma atrasada');
+    motion.count(countEl, 'home-events', events.length, ctx.mode === 'nav');
+    var out = keys.use + keys.late + toolsOut;
     return h('section', { class: 'hero' }, [
       h('div', { class: 'hero__body' }, [
         h('span', { class: 'hero__eyebrow', text: D.shortDate(D.today()) }),
-        h('p', { class: 'hero__title' }, [countEl, out === 1 ? 'chave fora do quadro' : 'chaves fora do quadro']),
-        h('span', { class: 'hero__text', text: text }),
-        h('button', { class: 'btn btn--accent btn--sm', type: 'button', onclick: function () { ctx.go('board'); } }, ['Ver quadro', icon('arrowRight')])
+        h('p', { class: 'hero__title' }, [countEl, events.length === 1 ? 'movimentação hoje' : 'movimentações hoje']),
+        h('span', { class: 'hero__text', text: out ? plural(out, 'item fora', 'itens fora') + (lateCount ? ' · ' + plural(lateCount, 'atraso', 'atrasos') : ' · nada atrasado') : 'Tudo no lugar' }),
       ]),
-      motion.ring('home', fraction, Math.round(fraction * 100) + '%', 'no quadro', ctx.mode === 'nav')
+      motion.ring('home', fraction, Math.round(fraction * 100) + '%', 'no lugar', ctx.mode === 'nav'),
+      h('div', { class: 'hero__actions' }, [
+        h('button', { class: 'btn btn--accent btn--sm', type: 'button', onclick: function () { App.sheets.quickAdd(ctx); } }, [icon('plus'), 'Registrar']),
+        h('button', { class: 'btn btn--on-dark btn--sm', type: 'button', onclick: function () { ctx.go('history'); } }, ['Histórico', icon('arrowRight')])
+      ])
     ]);
+  }
+
+  function services(state, ctx, now) {
+    var today = D.today(), month = today.slice(0, 7);
+    var keys = domain.boardCounts(state, now);
+    var lateKeys = domain.lateMovements(state.movs, now).length;
+    var toolHolders = domain.keyHolders(state.loans);
+    var toolsOut = state.tools.filter(function (t) { return toolHolders[t.id]; }).length;
+    var lateTools = domain.lateMovements(state.loans, now).length;
+    var ot = App.overtime, meals = App.meals;
+    var otToday = ot.total(ot.onDay(state.overtime, today));
+    return h('div', { class: 'service-grid' }, [
+      c.serviceTile({ variant: 'dark', icon: 'key', title: 'Chaves', value: (keys.use + keys.late) + ' fora', sub: 'de ' + keys.total + ' chaves',
+        alert: lateKeys ? plural(lateKeys, 'retirada atrasada', 'retiradas atrasadas') : null,
+        onOpen: function () { ctx.go('keys'); }, onAdd: function () { App.sheets.checkout(); } }),
+      c.serviceTile({ variant: 'white', icon: 'tool', title: 'Ferramentas', value: toolsOut + ' fora', sub: state.tools.length + ' no catálogo',
+        alert: lateTools ? plural(lateTools, 'saída atrasada', 'saídas atrasadas') : null,
+        onOpen: function () { ctx.go('tools'); }, onAdd: function () { App.sheets.loan(); } }),
+      c.serviceTile({ variant: 'soft', icon: 'meal', title: 'Marmitas', value: String(meals.total(meals.onDay(state.meals, today))),
+        sub: 'hoje · ' + meals.total(meals.inMonth(state.meals, month)) + ' no mês',
+        onOpen: function () { ctx.go('meals'); }, onAdd: function () { App.sheets.meal({ day: today }); } }),
+      c.serviceTile({ variant: 'white', icon: 'timer', title: 'Horas extras', value: otToday ? ot.format(otToday) : '0h',
+        sub: 'hoje · ' + ot.format(ot.total(ot.inMonth(state.overtime, month))) + ' no mês',
+        onOpen: function () { ctx.go('overtime'); }, onAdd: function () { App.sheets.overtime({ day: today }); } })
+    ]);
+  }
+
+  function alerts(items) {
+    return h('div', { class: 'alert-list' }, items.map(function (it) {
+      return h('button', { class: 'alert-row', type: 'button', onclick: function () {
+        if (it.kind === 'keys') App.sheets.movement(it.m.id); else App.sheets.loanDetail(it.m.id);
+      } }, [
+        h('span', { class: 'alert-row__icon' }, [icon(it.kind === 'keys' ? 'key' : 'tool')]),
+        h('div', { class: 'alert-row__main' }, [
+          h('div', { class: 'alert-row__title', text: it.m.name }),
+          h('div', { class: 'alert-row__text', text: it.text + ' · desde ' + D.when(it.m.createdAt) })
+        ]),
+        h('span', { class: 'entry__chev' }, [icon('chevronRight')])
+      ]);
+    }));
   }
 
   function render(root, ctx) {
-    var view = ctx.view, state = store.state, movs = state.movs, now = new Date();
-    var counts = domain.boardCounts(state, now);
-    var listBox = h('div', { class: 'stack' });
+    var state = store.state, now = new Date();
+    var events = activity.forDay(state, D.today(), now);
+    var late = activity.lateItems(state, now);
+    var notice = c.backupNotice(state.settings);
 
-    // ---------- Busca ----------
-    var searchInput = h('input', {
-      type: 'search', placeholder: 'Buscar nome ou nº da chave', value: view.search, 'aria-label': 'Buscar',
-      autocomplete: 'off', enterkeyhint: 'search',
-      oninput: function (e) { view.search = e.target.value; clearBtn.classList.toggle('is-hidden', !view.search); renderList(false); }
-    });
-    var clearBtn = h('button', {
-      class: 'search__clear' + (view.search ? '' : ' is-hidden'), type: 'button', 'aria-label': 'Limpar busca',
-      onclick: function () { view.search = ''; searchInput.value = ''; clearBtn.classList.add('is-hidden'); renderList(true); }
-    }, [icon('close')]);
-
-    // ---------- Lista ----------
-    function onReturn(m, cardEl) {
-      motion.leave(cardEl).then(function () { App.actions.returnKeys(m); });
-    }
-
-    function renderList(animate) {
-      clear(listBox);
-      var q = view.search.trim();
-      var list = listFor(view.homeFilter, movs, now).filter(function (m) { return domain.matches(m, q); });
-      var items = [];
-
-      if (!list.length) {
-        if (q) items.push(c.emptyState({ icon: 'search', title: 'Nada encontrado', text: 'Nenhum resultado para “' + q + '”.' }));
-        else if (view.homeFilter === 'open') items.push(c.emptyState({
-          icon: 'check', title: 'Todas as chaves estão no quadro',
-          text: 'Quando alguém pegar uma chave, ela aparece aqui com o nome da pessoa.',
-          action: { label: 'Registrar retirada', run: function () { App.sheets.checkout(); } }
-        }));
-        else if (view.homeFilter === 'late') items.push(c.emptyState({ icon: 'check', title: 'Nenhuma chave atrasada', text: 'Tudo em dia por aqui.' }));
-        else items.push(c.emptyState({ icon: 'inbox', title: 'Nenhuma devolução hoje', text: 'As chaves devolvidas hoje aparecem aqui.' }));
-      } else if (view.homeMode === 'keys') {
-        items.push(h('div', { class: 'card card--flush' }, [h('div', { class: 'key-rows' }, keyRowsFor(list, view.homeFilter, state.settings.floors, now))]));
-      } else {
-        list.forEach(function (m) {
-          items.push(c.movementCard(m, { now: now, onOpen: function (mv) { App.sheets.movement(mv.id); }, onReturn: onReturn }));
-        });
-      }
-
-      // Devolvidas hoje, recolhidas no fim da lista "com chaves"
-      if (view.homeFilter === 'open' && view.homeMode === 'people') {
-        var done = domain.returnedOn(movs, D.today()).filter(function (m) { return domain.matches(m, q); });
-        if (done.length) {
-          items.push(h('button', {
-            class: 'collapse-toggle' + (view.showReturned ? ' is-open' : ''), type: 'button', 'aria-expanded': String(view.showReturned),
-            onclick: function () { view.showReturned = !view.showReturned; motion.flip(listBox, function () { renderList(false); }); }
-          }, [
-            h('span', { class: 'row' }, [icon('check'), done.length + (done.length === 1 ? ' devolvida hoje' : ' devolvidas hoje')]),
-            icon('chevronDown')
-          ]));
-          if (view.showReturned) done.forEach(function (m) { items.push(c.movementCard(m, { now: now, onOpen: function (mv) { App.sheets.movement(mv.id); } })); });
-        }
-      }
-
-      App.dom.append(listBox, items);
-      if (animate) motion.stagger(items, 'anim-rise');
-    }
-
-    var lateCount = domain.lateMovements(movs, now).length;
     var blocks = [
-      hero(state, counts, ctx),
-      h('div', { class: 'search' }, [icon('search'), searchInput, clearBtn]),
-      c.sectionHead('Com quem estão', c.segmented([
-        { id: 'people', label: 'Pessoas' }, { id: 'keys', label: 'Chaves' }
-      ], view.homeMode, function (id) { view.homeMode = id; renderList(true); }, { compact: true })),
-      c.segmented([
-        { id: 'open', label: 'Com chaves', count: domain.openMovements(movs).length },
-        { id: 'late', label: 'Atrasadas', count: lateCount, countLate: true },
-        { id: 'returned', label: 'Devolvidas', count: domain.returnedOn(movs, D.today()).length }
-      ], view.homeFilter, function (id) { view.homeFilter = id; renderList(true); }),
-      listBox
+      hero(state, events, ctx, now),
+      c.sectionHead('Serviços', 'toque para abrir'),
+      services(state, ctx, now)
     ];
+    if (late.length) blocks.push(c.sectionHead('Precisa de atenção', plural(late.length, 'atraso', 'atrasos')), alerts(late));
+    if (notice) blocks.push(notice);
+    blocks.push(c.sectionHead('Movimentações de hoje', events.length ? String(events.length) : ''));
+    if (events.length) {
+      blocks.push(c.feed(events.slice(0, FEED_LIMIT)));
+      if (events.length > FEED_LIMIT) blocks.push(h('div', { class: 'link-row' }, [
+        h('button', { class: 'btn btn--outline btn--sm', type: 'button', onclick: function () { ctx.view.date = D.today(); ctx.view.month = D.today().slice(0, 7); ctx.go('history'); } },
+          ['Ver todas (' + events.length + ')', icon('arrowRight')])
+      ]));
+    } else {
+      blocks.push(c.emptyState({ icon: 'inbox', title: 'Nenhuma movimentação hoje', text: 'Use o botão + para registrar chaves, ferramentas, marmitas ou horas extras.',
+        action: { label: 'Registrar', run: function () { App.sheets.quickAdd(ctx); } } }));
+    }
 
     App.dom.append(root, [
-      c.header(state.settings.place || 'Chaves dos apartamentos', 'Controle de', 'Almoxarifado',
-        h('div', { class: 'row' }, [
-          lateCount ? h('span', { class: 'sr-only', text: lateCount + ' atrasadas' }) : null,
-          bellButton(lateCount, function () { view.homeFilter = 'late'; ctx.rerender(); })
-        ])),
+      c.header(greeting(now) + (state.settings.place ? ' · ' + state.settings.place : ''), 'Controle de', 'Almoxarifado'),
       h('div', { class: 'stack stack--lg' }, blocks)
     ]);
-    renderList(ctx.mode === 'nav');
-    if (ctx.mode === 'nav') motion.stagger(blocks.slice(0, 4), 'anim-rise');
-  }
-
-  /** Sino com bolinha laranja quando há atrasadas (atalho para o filtro) */
-  function bellButton(lateCount, onClick) {
-    var btn = c.iconButton('bell', lateCount ? 'Ver ' + lateCount + ' atrasadas' : 'Sem atrasos', onClick);
-    if (lateCount) btn.appendChild(h('span', { class: 'bell-dot', 'aria-hidden': 'true' }));
-    return btn;
+    if (ctx.mode !== 'update') motion.stagger(blocks, 'anim-rise');
   }
 
   App.screens = App.screens || {};
-  App.screens.home = { render: render, fab: function () { App.sheets.checkout(); } };
+  App.screens.home = { render: render };
 })(window.App = window.App || {});

@@ -1,24 +1,25 @@
-# Controle de Chaves
+# Controle de Almoxarifado
 
 Aplicativo mobile (PWA) para controlar a retirada e a devolução das chaves dos apartamentos.
 Funciona offline e pode ser instalado na tela inicial do celular.
 
 ## Funções
-Barra inferior: **Início · Quadro · (+) · Agenda · Mais**. O botão **+** registra o item da tela atual
-(nas telas gerais, pergunta o que registrar).
+Barra inferior: **Início · PDF · (+) · Histórico · Ajustes**.
 
-- **Início**: chaves fora agora, por pessoa ou por chave, com devolução em um toque e "Desfazer".
-- **Quadro**: todas as chaves por andar, com o nome de quem está com cada uma.
-- **Agenda**: calendário do mês, retiradas de chaves do dia, PDF de chaves e um resumo das outras seções no dia.
-- **Mais** → seções do dia a dia:
-  - **Marmitas**: entregas por dia e empresa (quantidade com − / +, sugestão de empresas e da última quantidade),
-    total do mês por empresa e PDF mensal.
-  - **Horas extras**: lançamentos por pessoa com início/fim (calcula sozinho, inclusive virando a meia-noite)
-    ou total direto; total do mês por pessoa e PDF mensal.
-  - **Ferramentas**: catálogo com tipo, marca e patrimônio; saída para uma pessoa com prazo de devolução;
-    atrasadas destacadas; devolução parcial; filtros por tipo e marca; histórico por dia e PDF mensal.
-  - **Ajustes**: prédio, andares, backup/restauração e limpeza por seção.
-- Aviso de **backup** quando faz mais de 7 dias (os dados ficam só no celular).
+- **Início**: painel do dia — resumo (movimentações de hoje e % de chaves/ferramentas no lugar),
+  os **4 serviços** (Chaves, Ferramentas, Marmitas, Horas extras) com números ao vivo e atalho "+",
+  o que **precisa de atenção** (atrasos) e a **linha do tempo** das movimentações de hoje.
+- **(+)**: escolhe o que registrar — retirada de chaves, saída de ferramentas, entrega de marmitas ou hora extra.
+- **PDF**: todos os relatórios — resumo do dia (todos os serviços), chaves do dia e os mensais de
+  ferramentas, marmitas e horas extras.
+- **Histórico**: tudo o que aconteceu em qualquer dia, com filtro por serviço.
+- **Ajustes**: prédio, andares, backup/restauração e limpeza por seção.
+
+Serviços (abertos pelo Início):
+- **Chaves**: quem está com cada chave (por pessoa ou por chave), devolução com "Desfazer" e o quadro por andar.
+- **Ferramentas**: saídas com prazo, atrasadas, devolução parcial, catálogo com tipo/marca e histórico.
+- **Marmitas**: entregas por dia e empresa, total do mês por empresa.
+- **Horas extras**: lançamentos por pessoa (início/fim ou total), total do mês por pessoa.
 
 Numeração padrão: andar + apartamento — 1º andar 11–18 · 10º andar 101–108 · 16º andar 161–168.
 Dados antigos na numeração 101/102… são convertidos automaticamente (101 → 11, 702 → 72, 1205 → 125).
@@ -35,11 +36,11 @@ css/layout.css          tela, cabeçalho, barra inferior e botão +
 css/components.css      botões, cartões, segmentado, quadro de chaves, agenda, folhas, diálogos, avisos
 css/motion.css          animações (entradas, transições de tela, pulsos)
 js/core/                regras e dados (sem DOM): dates, domain, sections (marmitas, horas extras,
-                        ferramentas), storage (+ migrações), store
+                        ferramentas), activity (linha do tempo unificada), storage (+ migrações), store
 js/ui/                  dom (helpers/ícones), overlays (folhas arrastáveis, diálogo, toast),
                         motion (cascata, FLIP, contadores, anel), components
 js/sheets/              formulários e detalhes: chaves, marmita, hora extra, ferramenta, saída, "+"
-js/screens/             início, quadro, agenda, mais, marmitas, horas extras, ferramentas, ajustes
+js/screens/             início (painel), pdf, histórico, ajustes, chaves, quadro, ferramentas, marmitas, horas extras
 js/report/              gerador de PDF, relatório diário de chaves, relatório genérico em tabela e mensais
 js/platform.js          salvar/compartilhar (ponte do APK ou navegador)
 js/actions.js           ações com retorno visual e "Desfazer"

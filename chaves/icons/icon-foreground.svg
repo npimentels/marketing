@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <!-- Camada da frente do ícone adaptável do Android (fundo laranja vem da cor @color/icon_bg) -->
-  <g transform="translate(256 256) scale(.72) translate(-256 -267)" stroke="#1E4D5C" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
+  <!-- Camada da frente do ícone adaptável do Android (fundo verde vem da cor @color/icon_bg) -->
+  <g transform="translate(256 256) scale(.72) translate(-256 -267)" stroke="#17503C" stroke-width="14" stroke-linejoin="round" stroke-linecap="round">
     <path d="M256 268 L120 200 L120 334 L256 402 Z" fill="#FFFFFF"/>
-    <path d="M256 268 L392 200 L392 334 L256 402 Z" fill="#FFE0C2"/>
-    <path d="M256 132 L392 200 L256 268 L120 200 Z" fill="#FFF4E8"/>
+    <path d="M256 268 L392 200 L392 334 L256 402 Z" fill="#CBEBD7"/>
+    <path d="M256 132 L392 200 L256 268 L120 200 Z" fill="#EEF9F2"/>
     <path d="M188 166 L324 234 L324 290" fill="none"/>
     <path d="M150 300 L196 323" fill="none" stroke-width="12"/>
   </g>

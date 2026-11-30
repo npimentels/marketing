@@ -14,7 +14,7 @@
   'use strict';
   var D = App.dates;
 
-  var TEAL = [0.118, 0.302, 0.361], ORANGE = [0.957, 0.643, 0.263], RED = [0.878, 0.325, 0.239], GREEN = [0.18, 0.604, 0.42];
+  var DARK = [0.09, 0.314, 0.235], GREEN_ACCENT = [0.176, 0.667, 0.408], RED = [0.878, 0.325, 0.239], GREEN = [0.18, 0.604, 0.42];
   var MUTED = 0.4, M = 40, FS = 8.5, LH = 11, PAD = 5;
   var TONES = { muted: MUTED, late: RED, ok: GREEN };
 
@@ -26,10 +26,10 @@
       pdf.addPage();
       y = M;
       if (!first) { pdf.text(M, y + 10, spec.title + ' — ' + spec.period, { size: 9, color: MUTED }); y += 26; return; }
-      pdf.rect(M, y, W, 4, { fill: TEAL });
-      pdf.rect(M, y, 60, 4, { fill: ORANGE });
+      pdf.rect(M, y, W, 4, { fill: DARK });
+      pdf.rect(M, y, 60, 4, { fill: GREEN_ACCENT });
       y += 26;
-      pdf.text(M, y, spec.title, { size: 18, bold: true, color: TEAL });
+      pdf.text(M, y, spec.title, { size: 18, bold: true, color: DARK });
       y += 18;
       if (place) { pdf.text(M, y, place, { size: 11 }); y += 15; }
       pdf.text(M, y, spec.period, { size: 11, bold: true });
@@ -46,7 +46,7 @@
       var gap = 8, bw = (W - gap * (items.length - 1)) / items.length, bh = 46;
       items.forEach(function (it, i) {
         var x = M + i * (bw + gap), dark = it.tone === 'dark', alert = it.tone === 'alert';
-        if (dark) pdf.rect(x, y, bw, bh, { fill: TEAL });
+        if (dark) pdf.rect(x, y, bw, bh, { fill: DARK });
         else pdf.rect(x, y, bw, bh, { stroke: alert ? RED : 0.8, width: 0.8 });
         pdf.text(x + bw / 2, y + 24, String(it.value), { size: 17, bold: true, align: 'center', color: dark ? 1 : alert ? RED : 0, maxWidth: bw - 6 });
         pdf.text(x + bw / 2, y + 38, it.label, { size: 7.5, align: 'center', color: dark ? 1 : 0.3, maxWidth: bw - 6 });
@@ -61,7 +61,7 @@
       var totalW = sec.columns.reduce(function (a, c) { return a + c.w; }, 0);
       var cols = sec.columns.map(function (c) { return { title: c.title, w: W * c.w / totalW, align: c.align }; });
       function head() {
-        pdf.rect(M, y, W, 18, { fill: TEAL });
+        pdf.rect(M, y, W, 18, { fill: DARK });
         var x = M;
         cols.forEach(function (c) { pdf.text(c.align === 'right' ? x + c.w - PAD : x + PAD, y + 12, c.title, { size: 8, bold: true, color: 1, align: c.align }); x += c.w; });
         y += 18;

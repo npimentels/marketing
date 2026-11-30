@@ -58,5 +58,5 @@
   }
 
   App.screens = App.screens || {};
-  App.screens.overtime = { render: render, fab: function (ctx) { App.sheets.overtime({ day: ctx.view.date }); } };
+  App.screens.overtime = { render: render };
 })(window.App = window.App || {});

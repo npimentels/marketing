@@ -58,14 +58,16 @@
 
   function renderOut(box, now) {
     var open = domain.openMovements(store.state.loans);
+    var add = h('button', { class: 'btn btn--accent btn--block', type: 'button', onclick: function () { App.sheets.loan(); } }, [icon('plus'), 'Registrar saída de ferramentas']);
+    box.appendChild(add);
     if (!open.length) {
       box.appendChild(c.emptyState({ icon: 'check', title: 'Tudo no almoxarifado', text: 'Quando alguém pegar uma ferramenta, aparece aqui com o nome da pessoa.',
         action: { label: 'Registrar saída', run: function () { App.sheets.loan(); } } }));
-      return [];
+      return [add];
     }
     var cards = open.map(function (l) { return loanCard(l, now); });
     App.dom.append(box, cards);
-    return cards;
+    return [add].concat(cards);
   }
 
   function renderCatalog(box, view, now) {
@@ -172,5 +174,5 @@
   }
 
   App.screens = App.screens || {};
-  App.screens.tools = { render: render, fab: function () { App.sheets.loan(); } };
+  App.screens.tools = { render: render };
 })(window.App = window.App || {});

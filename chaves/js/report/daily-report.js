@@ -7,8 +7,8 @@
   var D = App.dates, domain = App.domain;
 
   // mesmas cores do app (css/tokens.css)
-  var TEAL = [0.118, 0.302, 0.361];
-  var ORANGE = [0.957, 0.643, 0.263];
+  var DARK = [0.09, 0.314, 0.235];
+  var GREEN_ACCENT = [0.176, 0.667, 0.408];
   var RED = [0.878, 0.325, 0.239];
   var GREEN = [0.18, 0.604, 0.42];
   var MUTED = 0.4;
@@ -42,10 +42,10 @@
         y += 26;
         return;
       }
-      pdf.rect(M, y, W, 4, { fill: TEAL });
-      pdf.rect(M, y, 60, 4, { fill: ORANGE });
+      pdf.rect(M, y, W, 4, { fill: DARK });
+      pdf.rect(M, y, 60, 4, { fill: GREEN_ACCENT });
       y += 26;
-      pdf.text(M, y, 'Relatório de Movimentação de Chaves', { size: 18, bold: true, color: TEAL });
+      pdf.text(M, y, 'Relatório de Movimentação de Chaves', { size: 18, bold: true, color: DARK });
       y += 18;
       if (place) { pdf.text(M, y, place, { size: 11 }); y += 15; }
       pdf.text(M, y, D.longDate(day), { size: 11, bold: true });
@@ -73,7 +73,7 @@
       var gap = 8, bw = (W - gap * (items.length - 1)) / items.length, bh = 46;
       items.forEach(function (it, i) {
         var x = M + i * (bw + gap), dark = it[2] === 'dark';
-        if (dark) pdf.rect(x, y, bw, bh, { fill: TEAL });
+        if (dark) pdf.rect(x, y, bw, bh, { fill: DARK });
         else pdf.rect(x, y, bw, bh, { stroke: it[2] === 'alert' ? RED : 0.8, width: 0.8 });
         pdf.text(x + bw / 2, y + 24, String(it[1]), { size: 18, bold: true, align: 'center', color: dark ? 1 : it[2] === 'alert' ? RED : 0 });
         pdf.text(x + bw / 2, y + 38, it[0], { size: 7.5, align: 'center', color: dark ? 1 : 0.3, maxWidth: bw - 6 });
@@ -83,7 +83,7 @@
 
     // ---------- Tabela ----------
     function tableHead() {
-      pdf.rect(M, y, W, 18, { fill: TEAL });
+      pdf.rect(M, y, W, 18, { fill: DARK });
       var x = M;
       COLS.forEach(function (c) { pdf.text(x + PAD, y + 12, c.title, { size: 8, bold: true, color: 1 }); x += c.w; });
       y += 18;
@@ -115,7 +115,7 @@
       var s = 7;
       if (kind === 'devolvida') pdf.rect(x, top, s, s, { fill: GREEN });
       else if (kind === 'atrasada') pdf.rect(x, top, s, s, { fill: RED });
-      else pdf.rect(x, top, s, s, { fill: ORANGE });
+      else pdf.rect(x, top, s, s, { stroke: DARK, width: 0.9 });
     }
 
     function table(items, withDate) {

@@ -31,7 +31,7 @@
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-tabbar);
   display: flex; justify-content: center;
-  background: rgba(255, 255, 255, .96);
+  background: var(--c-glass);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border-top: 1px solid var(--c-line);
   padding-bottom: var(--safe-b);
@@ -61,7 +61,7 @@
 .tab.is-active { color: var(--c-primary); }
 .tab.is-active .tab__label { color: var(--c-text); }
 .tab__badge {
-  position: absolute; top: 2px; right: 10px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--r-pill);
+  position: absolute; top: -5px; right: -2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--r-pill);
   display: grid; place-items: center; background: var(--c-late); color: #fff; font-size: 10px; font-weight: var(--fw-bold);
   border: 2px solid var(--c-surface); box-sizing: content-box;
 }
