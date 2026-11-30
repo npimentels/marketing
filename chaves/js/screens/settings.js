@@ -4,7 +4,7 @@
   var h = App.dom.h, icon = App.dom.icon, D = App.dates;
   var store = App.store, domain = App.domain, storage = App.storage, ui = App.ui, c = App.ui.c, platform = App.platform;
 
-  var APP_VERSION = '3.0';
+  var APP_VERSION = '4.0';
 
   function numberInput(value, min) {
     return h('input', { class: 'input', type: 'number', inputmode: 'numeric', min: String(min), value: String(value) });
@@ -42,9 +42,7 @@
     }
 
     // ---------- Backup ----------
-    function exportBackup() {
-      platform.saveFile(platform.textToBytes(storage.toBackup(store.state)), 'backup-chaves-' + D.today() + '.json', 'application/json');
-    }
+    function exportBackup() { App.actions.exportBackup(); }
     var fileInput = h('input', { type: 'file', accept: 'application/json,.json', class: 'is-hidden',
       onchange: function (e) {
         var file = e.target.files[0];
@@ -55,20 +53,22 @@
           var data;
           try { data = storage.fromBackup(reader.result); }
           catch (err) { ui.toast('Arquivo de backup inválido', { tone: 'error' }); return; }
-          ui.confirm({ title: 'Restaurar backup?', text: 'Os dados atuais serão substituídos por ' + data.movs.length + ' retiradas do arquivo.', confirmLabel: 'Restaurar' })
+          ui.confirm({ title: 'Restaurar backup?', text: 'Os dados atuais serão substituídos pelo arquivo: ' + data.movs.length + ' retiradas de chaves, ' + data.meals.length + ' entregas de marmitas, ' + data.overtime.length + ' horas extras e ' + data.tools.length + ' ferramentas.', confirmLabel: 'Restaurar' })
             .then(function (ok) { if (ok) { store.replaceAll(data); ui.toast('Backup restaurado', { tone: 'ok' }); } });
         };
         reader.readAsText(file);
       } });
 
-    function clearAll() {
-      ui.confirm({ title: 'Apagar todas as retiradas?', text: 'O histórico inteiro será apagado. Os andares e ajustes continuam. Faça um backup antes.', confirmLabel: 'Apagar tudo', danger: true })
-        .then(function (ok) { if (ok) { store.clearMovements(); ui.toast('Retiradas apagadas', { tone: 'ok' }); } });
+    /** Apaga o histórico de uma seção (com confirmação) */
+    function clearSection(coll, label) {
+      ui.confirm({ title: 'Apagar ' + label + '?', text: 'Todo o histórico de ' + label + ' será apagado deste celular. Faça um backup antes.', confirmLabel: 'Apagar', danger: true })
+        .then(function (ok) { if (ok) { store.clearCollection(coll); ui.toast(capitalize(label) + ' apagadas', { tone: 'ok' }); } });
     }
+    function capitalize(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
 
     var blocks;
     App.dom.append(root, [
-      c.header('Configurações', 'Ajustes do', 'app'),
+      c.header('Configurações', 'Ajustes do', 'app', null, ctx.back),
       h('div', { class: 'stack stack--lg' }, blocks = [
         h('section', { class: 'card stack' }, [
           h('h2', { class: 'card__title', text: 'Local' }),
@@ -96,8 +96,13 @@
           ])
         ]),
         h('section', { class: 'card stack' }, [
-          h('h2', { class: 'card__title', text: 'Apagar dados' }),
-          h('button', { class: 'btn btn--danger btn--block', type: 'button', onclick: clearAll }, [icon('trash'), 'Apagar todas as retiradas'])
+          h('div', null, [h('h2', { class: 'card__title', text: 'Apagar dados' }), h('p', { class: 'card__text', text: 'Os ajustes, os andares e o catálogo de ferramentas continuam.' })]),
+          h('div', { class: 'btn-row btn-row--wrap' }, [
+            ['movs', 'retiradas de chaves', 'Chaves'], ['meals', 'entregas de marmitas', 'Marmitas'],
+            ['overtime', 'horas extras', 'Horas extras'], ['loans', 'saídas de ferramentas', 'Ferramentas']
+          ].map(function (x) {
+            return h('button', { class: 'btn btn--danger btn--sm', type: 'button', onclick: function () { clearSection(x[0], x[1]); } }, [icon('trash'), x[2]]);
+          }))
         ]),
         h('p', { class: 'footnote', text: 'Controle de Chaves · versão ' + APP_VERSION })
       ])

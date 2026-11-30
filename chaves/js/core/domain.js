@@ -25,9 +25,11 @@
   function isOpen(m) { return openKeys(m).length > 0; }
   function isPartial(m) { var r = returnedKeys(m).length; return r > 0 && r < m.keys.length; }
 
+  /** Serve para retiradas de chaves e empréstimos de ferramentas (que têm "due", o prazo). */
   function status(m, now) {
     if (!isOpen(m)) return 'devolvida';
-    if (m.late || D.dayKey(m.createdAt) < D.dayKey(now || new Date())) return 'atrasada';
+    now = now || new Date();
+    if (m.late || D.dayKey(m.createdAt) < D.dayKey(now) || (m.due && new Date(m.due) < now)) return 'atrasada';
     return 'em_uso';
   }
 

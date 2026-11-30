@@ -14,6 +14,7 @@ html, body {
   overscroll-behavior-y: none;
 }
 html { scroll-behavior: smooth; }
+body { overflow-x: hidden; }                    /* nada vaza para os lados (evita a tela "pular") */
 
 body.is-locked { overflow: hidden; }
 

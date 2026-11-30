@@ -142,5 +142,5 @@
   }
 
   App.screens = App.screens || {};
-  App.screens.home = { render: render };
+  App.screens.home = { render: render, fab: function () { App.sheets.checkout(); } };
 })(window.App = window.App || {});

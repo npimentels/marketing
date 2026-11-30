@@ -1,4 +1,7 @@
 /* Estrutura da aplicação: tela, cabeçalho e barra inferior com botão central */
+/* A moldura não se mexe e corta o que a tela deslizar para os lados:
+   a transição entre abas nunca cria rolagem horizontal (nem faz a barra "pular"). */
+.screen-clip { overflow-x: clip; min-height: 100vh; }
 .screen {
   max-width: var(--content-max);
   margin: 0 auto;
@@ -23,35 +26,50 @@
 .app-header__title em { font-style: normal; color: var(--c-accent); }
 .app-header__action { flex: none; }
 
-/* Barra inferior */
+/* Barra inferior: um indicador (pílula) desliza até a aba ativa.
+   O ícone só recebe "scale" ao tocar — nada disputa a mesma propriedade. */
 .tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-tabbar);
   display: flex; justify-content: center;
-  background: rgba(255, 255, 255, .94);
+  background: rgba(255, 255, 255, .96);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
   border-top: 1px solid var(--c-line);
   padding-bottom: var(--safe-b);
+  transform: translateZ(0);                     /* camada própria: não treme durante transições */
 }
-.tabbar__inner { display: flex; align-items: center; width: 100%; max-width: var(--content-max); height: var(--tabbar-h); padding: 0 var(--sp-2); }
+.tabbar__inner { position: relative; display: flex; align-items: center; width: 100%; max-width: var(--content-max); height: var(--tabbar-h); padding: 0 var(--sp-2); }
+.tabbar__indicator {
+  position: absolute; top: 9px; left: 0; width: var(--tab-pill-w); height: 32px; border-radius: var(--r-pill);
+  background: var(--c-primary-soft); pointer-events: none;
+  transition: transform .5s var(--ease-spring);
+}
+.tabbar__indicator.is-instant { transition: none; }
 .tab {
   position: relative; flex: 1; min-width: 0; height: 100%;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 3px;
+  padding-top: 9px;
   font-size: var(--fs-2xs); font-weight: var(--fw-medium); color: var(--c-subtle);
   transition: color var(--d-med) var(--ease-out);
 }
-.tab svg.icon { width: 24px; height: 24px; stroke-width: 1.8; transition: transform var(--d-med) var(--ease-spring); }
-.tab::after {
-  content: ""; position: absolute; bottom: 8px; width: 5px; height: 5px; border-radius: 50%;
-  background: var(--c-primary); transform: scale(0); transition: transform var(--d-med) var(--ease-spring);
+.tab__icon {
+  position: relative; display: grid; place-items: center; width: var(--tab-pill-w); height: 32px; border-radius: var(--r-pill);
+  transition: transform var(--d-fast) var(--ease-out);
 }
-.tab.is-active { color: var(--c-primary); font-weight: var(--fw-semibold); }
-.tab.is-active svg.icon { transform: translateY(-3px); stroke-width: 2.2; }
-.tab.is-active::after { transform: scale(1); }
-.tab:active svg.icon { transform: scale(.88); }
+.tab__icon svg.icon { width: 23px; height: 23px; stroke-width: 1.9; }
+.tab__label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.tab:active .tab__icon { transform: scale(.88); }
+.tab.is-active { color: var(--c-primary); }
+.tab.is-active .tab__label { color: var(--c-text); }
+.tab__badge {
+  position: absolute; top: 2px; right: 10px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--r-pill);
+  display: grid; place-items: center; background: var(--c-late); color: #fff; font-size: 10px; font-weight: var(--fw-bold);
+  border: 2px solid var(--c-surface); box-sizing: content-box;
+}
 
 /* Botão central (+) */
 .fab-slot { flex: 0 0 auto; width: 76px; display: flex; justify-content: center; }
 @media (max-width: 360px) {
+  :root { --tab-pill-w: 46px; }
   .fab-slot { width: 64px; }
   .tab { font-size: 10px; }
 }
@@ -66,3 +84,7 @@
 .fab svg.icon { width: 28px; height: 28px; stroke-width: 2.4; transition: transform var(--d-slow) var(--ease-spring); }
 .fab:active { transform: translateY(-14px) scale(.9); }
 body.is-locked .fab svg.icon { transform: rotate(135deg); }
+
+/* Cabeçalho com botão voltar (telas dentro de "Mais") */
+.app-header__back { margin: 2px var(--sp-1) 0 calc(-1 * var(--sp-1)); flex: none; }
+.app-header__lead { display: flex; align-items: flex-start; gap: var(--sp-2); min-width: 0; }

@@ -200,5 +200,6 @@
     return { bytes: pdf.output({ title: 'Relatório de chaves ' + day }), name: 'relatorio-chaves-' + day + '.pdf' };
   }
 
-  App.report = { daily: daily };
+  App.report = App.report || {};
+  App.report.daily = daily;
 })(window.App = window.App || {});

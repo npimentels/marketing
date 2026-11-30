@@ -23,26 +23,31 @@
 </head>
 <body>
   <!-- Cada tela é desenhada aqui por js/screens/*.js -->
-  <main class="screen" id="screen"></main>
+  <div class="screen-clip"><main class="screen" id="screen"></main></div>
 
   <nav class="tabbar" aria-label="Seções">
-    <div class="tabbar__inner">
-      <button class="tab" type="button" data-view="home">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Início
+    <div class="tabbar__inner" id="tabbar">
+      <span class="tabbar__indicator is-instant" id="tab-indicator" aria-hidden="true"></span>
+      <button class="tab" type="button" data-tab="home">
+        <span class="tab__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z"/></svg></span>
+        <span class="tab__label">Início</span>
       </button>
-      <button class="tab" type="button" data-view="board">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg>Quadro
+      <button class="tab" type="button" data-tab="board">
+        <span class="tab__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/></svg></span>
+        <span class="tab__label">Quadro</span>
       </button>
       <div class="fab-slot">
-        <button class="fab" id="fab" type="button" aria-label="Registrar retirada">
+        <button class="fab" id="fab" type="button" aria-label="Registrar">
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
         </button>
       </div>
-      <button class="tab" type="button" data-view="report">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Relatório
+      <button class="tab" type="button" data-tab="report">
+        <span class="tab__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>
+        <span class="tab__label">Agenda</span>
       </button>
-      <button class="tab" type="button" data-view="settings">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Ajustes
+      <button class="tab" type="button" data-tab="more">
+        <span class="tab__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></span>
+        <span class="tab__label">Mais</span>
       </button>
     </div>
   </nav>
@@ -51,6 +56,7 @@
   <script src="js/core/dates.js"></script>
   <script src="js/core/domain.js"></script>
   <script src="js/core/storage.js"></script>
+  <script src="js/core/sections.js"></script>
   <script src="js/core/store.js"></script>
   <!-- Interface -->
   <script src="js/ui/dom.js"></script>
@@ -60,16 +66,27 @@
   <!-- Relatório PDF e integração com o aparelho -->
   <script src="js/report/pdf-writer.js"></script>
   <script src="js/report/daily-report.js"></script>
+  <script src="js/report/table-report.js"></script>
+  <script src="js/report/section-reports.js"></script>
   <script src="js/platform.js"></script>
   <script src="js/actions.js"></script>
   <!-- Folhas (formulários e detalhes) e telas -->
   <script src="js/sheets/checkout.js"></script>
   <script src="js/sheets/movement.js"></script>
   <script src="js/sheets/key.js"></script>
+  <script src="js/sheets/meal.js"></script>
+  <script src="js/sheets/overtime.js"></script>
+  <script src="js/sheets/tool.js"></script>
+  <script src="js/sheets/loan.js"></script>
+  <script src="js/sheets/quick-add.js"></script>
   <script src="js/screens/home.js"></script>
   <script src="js/screens/board.js"></script>
   <script src="js/screens/report.js"></script>
   <script src="js/screens/settings.js"></script>
+  <script src="js/screens/more.js"></script>
+  <script src="js/screens/meals.js"></script>
+  <script src="js/screens/overtime.js"></script>
+  <script src="js/screens/tools.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

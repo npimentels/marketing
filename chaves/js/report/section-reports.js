@@ -1,0 +1,87 @@
+/* Relatórios mensais em PDF das seções Marmitas, Horas extras e Ferramentas */
+(function (App) {
+  'use strict';
+  var D = App.dates, domain = App.domain;
+
+  function periodLabel(month) { return D.monthLabel(+month.slice(0, 4), +month.slice(5, 7) - 1); }
+  function dayLabel(day) { return D.dm(D.parseDay(day)) + ' (' + D.mediumDate(day).split(',')[0].slice(0, 3).toLowerCase() + ')'; }
+  function byDayThenTime(a, b) { return a.day < b.day ? -1 : a.day > b.day ? 1 : a.createdAt < b.createdAt ? -1 : 1; }
+
+  function mealsMonth(state, month) {
+    var list = App.meals.inMonth(state.meals, month).sort(byDayThenTime);
+    var groups = App.meals.byCompany(list), days = {};
+    list.forEach(function (x) { days[x.day] = true; });
+    return App.report.table({
+      title: 'Relatório de Marmitas', period: periodLabel(month), resp: state.settings.resp,
+      summary: [
+        { label: 'Marmitas no mês', value: App.meals.total(list), tone: 'dark' },
+        { label: 'Empresas', value: groups.length },
+        { label: 'Dias com entrega', value: Object.keys(days).length },
+        { label: 'Lançamentos', value: list.length }
+      ],
+      sections: [
+        { title: 'Total por empresa', columns: [{ title: 'Empresa', w: 5 }, { title: 'Dias', w: 1.2, align: 'right' }, { title: 'Marmitas', w: 1.6, align: 'right' }],
+          rows: groups.map(function (g) { return [{ t: g.label, bold: true }, g.days, { t: String(g.total), bold: true }]; }), empty: 'Nenhuma entrega no mês.' },
+        { title: 'Entregas dia a dia', columns: [{ title: 'Dia', w: 1.4 }, { title: 'Empresa', w: 3.2 }, { title: 'Qtd.', w: 0.9, align: 'right' }, { title: 'Observação', w: 3.5 }],
+          rows: list.map(function (x) { return [dayLabel(x.day), { t: x.company, bold: true }, String(x.qty), { t: x.notes || '', tone: 'muted' }]; }), empty: 'Nenhuma entrega no mês.' }
+      ],
+      fileName: 'marmitas-' + month + '.pdf'
+    });
+  }
+
+  function overtimeMonth(state, month) {
+    var ot = App.overtime, list = ot.inMonth(state.overtime, month).sort(byDayThenTime);
+    var groups = ot.byPerson(list);
+    return App.report.table({
+      title: 'Relatório de Horas Extras', period: periodLabel(month), resp: state.settings.resp,
+      summary: [
+        { label: 'Horas extras no mês', value: ot.format(ot.total(list)), tone: 'dark' },
+        { label: 'Pessoas', value: groups.length },
+        { label: 'Lançamentos', value: list.length }
+      ],
+      sections: [
+        { title: 'Total por pessoa', columns: [{ title: 'Pessoa', w: 5 }, { title: 'Dias', w: 1.2, align: 'right' }, { title: 'Horas', w: 1.6, align: 'right' }],
+          rows: groups.map(function (g) { return [{ t: g.label, bold: true }, g.days, { t: ot.format(g.total), bold: true }]; }), empty: 'Nenhuma hora extra no mês.' },
+        { title: 'Lançamentos dia a dia', columns: [{ title: 'Dia', w: 1.3 }, { title: 'Pessoa', w: 3 }, { title: 'Horário', w: 1.6 }, { title: 'Total', w: 1, align: 'right' }, { title: 'Observação', w: 3 }],
+          rows: list.map(function (x) {
+            return [dayLabel(x.day), { t: x.name + (x.role ? ' (' + x.role + ')' : ''), bold: true }, x.start && x.end ? x.start + '–' + x.end : '—', { t: ot.format(x.minutes), bold: true }, { t: x.notes || '', tone: 'muted' }];
+          }), empty: 'Nenhuma hora extra no mês.' }
+      ],
+      fileName: 'horas-extras-' + month + '.pdf'
+    });
+  }
+
+  function toolsMonth(state, month) {
+    var tools = App.tools, now = new Date();
+    var loans = tools.loansInMonth(state.loans, month);
+    var open = domain.openMovements(state.loans);
+    var late = open.filter(function (l) { return domain.status(l, now) === 'atrasada'; });
+    function status(l) {
+      var st = domain.status(l, now);
+      return { t: domain.STATUS_LABEL[st], bold: true, tone: st === 'atrasada' ? 'late' : st === 'devolvida' ? 'ok' : null };
+    }
+    function items(l) {
+      return l.keys.map(function (id) { return tools.itemLabel(l, id, state.tools) + (l.returned[id] ? ' (dev. ' + D.when(l.returned[id]) + ')' : ''); }).join('; ');
+    }
+    return App.report.table({
+      title: 'Relatório de Ferramentas', period: periodLabel(month), resp: state.settings.resp,
+      summary: [
+        { label: 'Saídas no mês', value: loans.length, tone: 'dark' },
+        { label: 'Ferramentas no catálogo', value: state.tools.length },
+        { label: 'Com alguém agora', value: open.reduce(function (a, l) { return a + domain.openKeys(l).length; }, 0) },
+        { label: 'Atrasadas agora', value: late.length, tone: late.length ? 'alert' : null }
+      ],
+      sections: [
+        { title: 'Fora do almoxarifado agora', columns: [{ title: 'Pessoa', w: 2.4 }, { title: 'Ferramentas', w: 4.2 }, { title: 'Saiu', w: 1.3 }, { title: 'Prazo', w: 1.3 }, { title: 'Status', w: 1.3 }],
+          rows: open.map(function (l) { return [{ t: l.name, bold: true }, items(l), D.when(l.createdAt), l.due ? D.when(l.due) : '—', status(l)]; }), empty: 'Todas as ferramentas estão no almoxarifado.' },
+        { title: 'Saídas do mês', columns: [{ title: 'Saída', w: 1.3 }, { title: 'Pessoa', w: 2.3 }, { title: 'Ferramentas', w: 4.4 }, { title: 'Prazo', w: 1.2 }, { title: 'Status', w: 1.3 }],
+          rows: loans.map(function (l) { return [D.dm(l.createdAt) + ' ' + D.hm(l.createdAt), { t: l.name, bold: true }, items(l), l.due ? D.hm(l.due) : '—', status(l)]; }), empty: 'Nenhuma saída no mês.' }
+      ],
+      fileName: 'ferramentas-' + month + '.pdf'
+    });
+  }
+
+  App.report.mealsMonth = mealsMonth;
+  App.report.overtimeMonth = overtimeMonth;
+  App.report.toolsMonth = toolsMonth;
+})(window.App = window.App || {});

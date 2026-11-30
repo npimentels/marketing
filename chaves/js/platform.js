@@ -40,5 +40,20 @@
 
   function textToBytes(text) { return new TextEncoder().encode(text); }
 
-  App.platform = { isNative: !!native, saveFile: saveFile, shareFile: shareFile, textToBytes: textToBytes };
+  /** Pergunta se quer baixar ou compartilhar um PDF. build() -> { bytes, name } */
+  function pdfActions(title, build) {
+    var h = App.dom.h, icon = App.dom.icon;
+    function option(ic, label, text, run) {
+      return h('button', { class: 'action-item', type: 'button', onclick: function () { sheet.close(); run(build()); } }, [
+        h('span', { class: 'action-item__icon' }, [icon(ic)]),
+        h('div', null, [h('div', { class: 'action-item__title', text: label }), h('div', { class: 'action-item__text', text: text })])
+      ]);
+    }
+    var sheet = App.ui.openSheet({ title: title, body: [h('div', { class: 'action-list' }, [
+      option('download', 'Baixar PDF', 'Salvar no celular', function (r) { saveFile(r.bytes, r.name, 'application/pdf'); }),
+      option('share', 'Compartilhar', 'WhatsApp, e-mail, Drive…', function (r) { shareFile(r.bytes, r.name, 'application/pdf', title); })
+    ])] });
+  }
+
+  App.platform = { isNative: !!native, saveFile: saveFile, shareFile: shareFile, textToBytes: textToBytes, pdfActions: pdfActions };
 })(window.App = window.App || {});

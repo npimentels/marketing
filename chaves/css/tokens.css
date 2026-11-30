@@ -77,6 +77,7 @@
   --content-max: 640px;
   --tabbar-h: 72px;
   --fab: 60px;
+  --tab-pill-w: 56px;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
 

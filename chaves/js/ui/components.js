@@ -3,15 +3,121 @@
   'use strict';
   var h = App.dom.h, icon = App.dom.icon, D = App.dates, domain = App.domain;
 
-  /** Cabeçalho: sobrelinha, título com palavra em destaque (laranja) e ação */
-  function header(eyebrow, title, highlight, action) {
+  /** Cabeçalho: sobrelinha, título com palavra em destaque (laranja), ação e voltar opcional */
+  function header(eyebrow, title, highlight, action, onBack) {
     return h('header', { class: 'app-header' }, [
-      h('div', { class: 'app-header__text' }, [
-        h('div', { class: 'app-header__eyebrow', text: eyebrow }),
-        h('h1', { class: 'app-header__title' }, [title + ' ', highlight ? h('em', { text: highlight }) : null])
+      h('div', { class: 'app-header__lead' }, [
+        onBack ? h('button', { class: 'icon-btn icon-btn--soft app-header__back', type: 'button', 'aria-label': 'Voltar', onclick: onBack }, [icon('chevronLeft')]) : null,
+        h('div', { class: 'app-header__text' }, [
+          h('div', { class: 'app-header__eyebrow', text: eyebrow }),
+          h('h1', { class: 'app-header__title' }, [title + ' ', highlight ? h('em', { text: highlight }) : null])
+        ])
       ]),
       action ? h('div', { class: 'app-header__action' }, [action]) : null
     ]);
+  }
+
+  // ---------- Calendário do mês (cartão azul) ----------
+  var WEEKDAYS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+  function shiftMonth(month, n) {
+    var d = new Date(+month.slice(0, 4), +month.slice(5, 7) - 1 + n, 1);
+    return d.getFullYear() + '-' + D.pad(d.getMonth() + 1);
+  }
+
+  /**
+   * planner({ month, day, marks: { 'AAAA-MM-DD': true }, onDay(day), onMonth(month), actions: [nós] })
+   * Faixa com os dias do mês (até hoje), mês anterior/próximo e botões de ação.
+   */
+  function planner(o) {
+    var today = D.today(), month = o.month, marks = o.marks || {};
+    var strip = h('div', { class: 'day-strip no-scrollbar' });
+    var first = new Date(+month.slice(0, 4), +month.slice(5, 7) - 1, 1), activeEl = null;
+    for (var d = new Date(first); d.getMonth() === first.getMonth(); d.setDate(d.getDate() + 1)) {
+      var key = D.dayKey(d);
+      if (key > today) break;
+      var btn = h('button', {
+        class: 'day' + (key === o.day ? ' is-active' : '') + (marks[key] ? ' has-items' : ''), type: 'button',
+        'aria-label': D.longDate(key), 'aria-pressed': key === o.day ? 'true' : 'false',
+        onclick: (function (k) { return function () { App.ui.vibrate(6); o.onDay(k); }; })(key)
+      }, [WEEKDAYS[d.getDay()], h('span', { class: 'day__num', text: String(d.getDate()) }), h('span', { class: 'day__dot' })]);
+      if (key === o.day) activeEl = btn;
+      strip.appendChild(btn);
+    }
+    requestAnimationFrame(function () {
+      var target = activeEl || strip.lastChild;
+      if (target) strip.scrollLeft = target.offsetLeft - strip.clientWidth / 2 + target.offsetWidth / 2;
+    });
+    var isCurrent = month >= today.slice(0, 7);
+    return h('section', { class: 'planner' }, [
+      h('div', { class: 'planner__month' }, [
+        iconButton('chevronLeft', 'Mês anterior', function () { o.onMonth(shiftMonth(month, -1)); }, 'on-dark'),
+        h('span', { class: 'planner__month-label', text: D.monthLabel(+month.slice(0, 4), +month.slice(5, 7) - 1) }),
+        h('button', { class: 'icon-btn icon-btn--on-dark', type: 'button', 'aria-label': 'Próximo mês', disabled: isCurrent,
+          onclick: function () { o.onMonth(shiftMonth(month, 1)); } }, [icon('chevronRight')])
+      ]),
+      strip,
+      o.actions && o.actions.length ? h('div', { class: 'btn-row' }, o.actions) : null
+    ]);
+  }
+
+  /** Campo numérico com − e + grandes. onChange(valor) */
+  function stepper(value, opts) {
+    opts = opts || {};
+    var min = opts.min == null ? 0 : opts.min, step = opts.step || 1;
+    var input = h('input', { class: 'stepper__value', type: 'number', inputmode: 'numeric', min: String(min), value: String(value), 'aria-label': opts.label || 'Quantidade' });
+    function set(v) {
+      v = Math.max(min, isNaN(v) ? min : v);
+      input.value = String(v);
+      if (opts.onChange) opts.onChange(v);
+    }
+    input.addEventListener('input', function () { if (opts.onChange) opts.onChange(Math.max(min, parseInt(input.value, 10) || 0)); });
+    function btn(name, delta, label) {
+      return h('button', { class: 'stepper__btn', type: 'button', 'aria-label': label, onclick: function () {
+        App.ui.vibrate(6); set((parseInt(input.value, 10) || 0) + delta);
+      } }, [icon(name)]);
+    }
+    var el = h('div', { class: 'stepper' }, [btn('minus', -step, 'Diminuir'), input, btn('plus', step, 'Aumentar')]);
+    el.input = input;
+    return el;
+  }
+
+  /** Ranking com barras proporcionais: [{ label, value, display, sub }] */
+  function barList(items, onClick) {
+    var max = items.reduce(function (a, x) { return Math.max(a, x.value); }, 0) || 1;
+    return h('div', { class: 'card card--flush' }, [h('div', { class: 'bar-list' }, items.map(function (it) {
+      var fill = h('span', { class: 'bar-list__fill' });
+      requestAnimationFrame(function () { requestAnimationFrame(function () { fill.style.transform = 'scaleX(' + (it.value / max) + ')'; }); });
+      return h(onClick ? 'button' : 'div', { class: 'bar-list__row', type: onClick ? 'button' : null, onclick: onClick ? function () { onClick(it); } : null }, [
+        h('div', { class: 'bar-list__top' }, [
+          h('span', { class: 'bar-list__label', text: it.label }),
+          h('strong', { class: 'bar-list__value', text: it.display })
+        ]),
+        h('span', { class: 'bar-list__track' }, [fill]),
+        it.sub ? h('span', { class: 'bar-list__sub', text: it.sub }) : null
+      ]);
+    }))]);
+  }
+
+  /** Sugestões em chips (nomes, empresas, marcas…) */
+  function suggestions(values, onPick, current) {
+    var box = h('div', { class: 'suggestions' });
+    function render(filter) {
+      App.dom.clear(box);
+      var q = domain.norm(filter || '');
+      var list = values.filter(function (v) {
+        var label = typeof v === 'string' ? v : v.value, n = domain.norm(label);
+        return q ? n.indexOf(q) >= 0 && n !== q : true;
+      }).slice(0, 6);
+      box.classList.toggle('is-hidden', !list.length);
+      list.forEach(function (v) {
+        var label = typeof v === 'string' ? v : v.value;
+        box.appendChild(chip(label + (v.extra ? ' · ' + v.extra : ''), { small: true, onClick: function () { onPick(v); } }));
+      });
+    }
+    render(current);
+    box.update = render;
+    return box;
   }
 
   function iconButton(name, label, onClick, variant) {
@@ -209,6 +315,7 @@
   App.ui.c = {
     header: header, iconButton: iconButton, stat: stat, chip: chip, segmented: segmented, sectionHead: sectionHead,
     avatar: avatar, statusText: statusText, statusBadge: statusBadge, keyTags: keyTags, movementCard: movementCard,
-    keyRow: keyRow, keyTile: keyTile, emptyState: emptyState, field: field, stepTitle: stepTitle
+    keyRow: keyRow, keyTile: keyTile, emptyState: emptyState, field: field, stepTitle: stepTitle,
+    planner: planner, stepper: stepper, barList: barList, suggestions: suggestions
   };
 })(window.App = window.App || {});

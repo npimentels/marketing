@@ -4,12 +4,15 @@
   var domain = App.domain;
 
   var STORAGE_KEY = 'controle-chaves.v1';   // mantido para não perder dados existentes
-  var VERSION = 3;
+  var VERSION = 4;
+  var COLLECTIONS = ['movs', 'meals', 'overtime', 'tools', 'loans'];
 
   function defaultFloors() { return domain.generateFloors(1, 16, 8); }
 
   function freshState() {
-    return { version: VERSION, settings: { place: '', floors: defaultFloors(), resp: '' }, movs: [] };
+    var s = { version: VERSION, settings: { place: '', floors: defaultFloors(), resp: '', lastBackupAt: null } };
+    COLLECTIONS.forEach(function (c) { s[c] = []; });
+    return s;
   }
 
   /** Converte uma retirada do formato v1 (pendente/entregue/não entregue) para v2 */
@@ -66,7 +69,9 @@
     if (!Array.isArray(s.settings.floors) || !s.settings.floors.length) s.settings.floors = defaultFloors();
     if (!s.version || s.version < 2) s.movs = s.movs.map(migrateMovementV1);
     migrateNumbering(s);
-    s.movs.forEach(function (m) { m.returned = m.returned || {}; m.events = m.events || []; });
+    COLLECTIONS.forEach(function (c) { if (!Array.isArray(s[c])) s[c] = []; });   // v4: novas seções
+    s.movs.concat(s.loans).forEach(function (m) { m.returned = m.returned || {}; m.events = m.events || []; });
+    if (s.settings.lastBackupAt === undefined) s.settings.lastBackupAt = null;
     s.version = VERSION;
     return s;
   }
@@ -80,6 +85,8 @@
       save(s);
       return s;
     } catch (e) {
+      // nunca perder dados: guarda o conteúdo que não pôde ser lido antes de recomeçar
+      try { localStorage.setItem(STORAGE_KEY + '.ilegivel-' + Date.now(), raw); } catch (e2) { /* sem espaço */ }
       return freshState();
     }
   }
@@ -95,5 +102,5 @@
   /** Lê um arquivo de backup (de qualquer versão). Lança erro se inválido. */
   function fromBackup(text) { return migrate(JSON.parse(text)); }
 
-  App.storage = { load: load, save: save, toBackup: toBackup, fromBackup: fromBackup, defaultFloors: defaultFloors };
+  App.storage = { COLLECTIONS: COLLECTIONS, load: load, save: save, toBackup: toBackup, fromBackup: fromBackup, defaultFloors: defaultFloors };
 })(window.App = window.App || {});

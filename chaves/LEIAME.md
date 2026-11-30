@@ -4,15 +4,21 @@ Aplicativo mobile (PWA) para controlar a retirada e a devolução das chaves dos
 Funciona offline e pode ser instalado na tela inicial do celular.
 
 ## Funções
-- **Início**: cartão de resumo (chaves fora + % no quadro) e **com quem estão as chaves**, em duas visões:
-  *Pessoas* (cartão por pessoa com as chaves em destaque) e *Chaves* (lista "chave → pessoa" em ordem de andar).
-  Devolução com um toque (com **Desfazer**), devolução parcial no detalhe, busca e filtros
-  Com chaves · Atrasadas · Devolvidas. O sino leva direto às atrasadas.
-- **Quadro**: todas as chaves por andar com o nome de quem está com cada uma; barra de andares fixa
-  que acompanha a rolagem. Azul = em uso, vermelho = atrasada.
-- **Relatório**: calendário do mês, agenda do dia com a linha "agora" e PDF (baixar ou compartilhar).
-- **Ajustes**: nome do prédio, andares/apartamentos, backup e restauração.
-- Botão **+** no centro da barra inferior para registrar uma retirada em 3 etapas.
+Barra inferior: **Início · Quadro · (+) · Agenda · Mais**. O botão **+** registra o item da tela atual
+(nas telas gerais, pergunta o que registrar).
+
+- **Início**: chaves fora agora, por pessoa ou por chave, com devolução em um toque e "Desfazer".
+- **Quadro**: todas as chaves por andar, com o nome de quem está com cada uma.
+- **Agenda**: calendário do mês, retiradas de chaves do dia, PDF de chaves e um resumo das outras seções no dia.
+- **Mais** → seções do dia a dia:
+  - **Marmitas**: entregas por dia e empresa (quantidade com − / +, sugestão de empresas e da última quantidade),
+    total do mês por empresa e PDF mensal.
+  - **Horas extras**: lançamentos por pessoa com início/fim (calcula sozinho, inclusive virando a meia-noite)
+    ou total direto; total do mês por pessoa e PDF mensal.
+  - **Ferramentas**: catálogo com tipo, marca e patrimônio; saída para uma pessoa com prazo de devolução;
+    atrasadas destacadas; devolução parcial; filtros por tipo e marca; histórico por dia e PDF mensal.
+  - **Ajustes**: prédio, andares, backup/restauração e limpeza por seção.
+- Aviso de **backup** quando faz mais de 7 dias (os dados ficam só no celular).
 
 Numeração padrão: andar + apartamento — 1º andar 11–18 · 10º andar 101–108 · 16º andar 161–168.
 Dados antigos na numeração 101/102… são convertidos automaticamente (101 → 11, 702 → 72, 1205 → 125).
@@ -28,12 +34,13 @@ css/base.css            reset e utilitários
 css/layout.css          tela, cabeçalho, barra inferior e botão +
 css/components.css      botões, cartões, segmentado, quadro de chaves, agenda, folhas, diálogos, avisos
 css/motion.css          animações (entradas, transições de tela, pulsos)
-js/core/                regras e dados (sem DOM): dates, domain, storage (+ migrações), store
+js/core/                regras e dados (sem DOM): dates, domain, sections (marmitas, horas extras,
+                        ferramentas), storage (+ migrações), store
 js/ui/                  dom (helpers/ícones), overlays (folhas arrastáveis, diálogo, toast),
                         motion (cascata, FLIP, contadores, anel), components
-js/sheets/              nova retirada, detalhe da retirada, detalhe da chave
-js/screens/             início, quadro, relatório, ajustes
-js/report/              gerador de PDF e relatório diário
+js/sheets/              formulários e detalhes: chaves, marmita, hora extra, ferramenta, saída, "+"
+js/screens/             início, quadro, agenda, mais, marmitas, horas extras, ferramentas, ajustes
+js/report/              gerador de PDF, relatório diário de chaves, relatório genérico em tabela e mensais
 js/platform.js          salvar/compartilhar (ponte do APK ou navegador)
 js/actions.js           ações com retorno visual e "Desfazer"
 js/main.js              navegação, modos de animação e inicialização
