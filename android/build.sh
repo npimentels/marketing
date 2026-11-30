@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gera o APK Android do Controle de Chaves a partir da pasta ../chaves.
+# Gera o APK Android do Controle de Almoxarifado a partir da pasta ../chaves.
 # Requisitos (Ubuntu/Debian):
 #   sudo apt-get install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 openjdk-17-jdk zip python3-pil
 set -euo pipefail
@@ -8,7 +8,7 @@ cd "$(dirname "$0")"
 ANDROID_JAR=${ANDROID_JAR:-/usr/lib/android-sdk/platforms/android-23/android.jar}
 KEYSTORE=${KEYSTORE:-keystore/chaves.keystore}
 KS_PASS=${KS_PASS:-chaves123}
-OUT=${OUT:-dist/ControleDeChaves.apk}
+OUT=${OUT:-dist/ControleDeAlmoxarifado.apk}
 B=build
 
 rm -rf "$B" && mkdir -p "$B/assets/www" "$B/res" "$B/gen" "$B/classes" "$(dirname "$OUT")"

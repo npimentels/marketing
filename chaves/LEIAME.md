@@ -63,7 +63,7 @@ Para gerar o APK (Ubuntu/Debian):
 
 ```bash
 sudo apt-get install aapt apksigner zipalign dalvik-exchange android-sdk-platform-23 openjdk-17-jdk zip python3-pil
-./android/build.sh     # gera android/dist/ControleDeChaves.apk
+./android/build.sh     # gera android/dist/ControleDeAlmoxarifado.apk
 ```
 
 A chave de assinatura é criada em `android/keystore/` (fora do git). Para instalar uma
