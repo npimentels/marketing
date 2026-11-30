@@ -1,7 +1,7 @@
 {
-  "name": "Controle de Chaves",
-  "short_name": "Chaves",
-  "description": "Controle de retirada e devolução de chaves dos apartamentos",
+  "name": "Controle de Almoxarifado",
+  "short_name": "Almoxarifado",
+  "description": "Chaves, ferramentas, marmitas e horas extras do dia a dia",
   "lang": "pt-BR",
   "start_url": "./",
   "scope": "./",

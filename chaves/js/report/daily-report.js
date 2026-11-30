@@ -193,7 +193,7 @@
     for (var i = 0; i < total; i++) {
       pdf.setPage(i);
       pdf.line(M, PH - 32, M + W, PH - 32, { width: 0.3, color: 0.6 });
-      pdf.text(M, PH - 20, 'Controle de Chaves' + (place ? ' — ' + place : ''), { size: 7.5, color: MUTED, maxWidth: W - 80 });
+      pdf.text(M, PH - 20, 'Controle de Almoxarifado' + (place ? ' — ' + place : ''), { size: 7.5, color: MUTED, maxWidth: W - 80 });
       pdf.text(M + W, PH - 20, 'Página ' + (i + 1) + ' de ' + total, { size: 7.5, color: MUTED, align: 'right' });
     }
 

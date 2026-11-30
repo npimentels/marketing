@@ -123,7 +123,7 @@
     ];
 
     App.dom.append(root, [
-      c.header(state.settings.place || 'Controle de chaves', 'Controle de', 'Chaves',
+      c.header(state.settings.place || 'Chaves dos apartamentos', 'Controle de', 'Almoxarifado',
         h('div', { class: 'row' }, [
           lateCount ? h('span', { class: 'sr-only', text: lateCount + ' atrasadas' }) : null,
           bellButton(lateCount, function () { view.homeFilter = 'late'; ctx.rerender(); })

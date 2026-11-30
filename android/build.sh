@@ -22,9 +22,13 @@ python3 - "$B/res" <<'PY'
 import sys, os
 from PIL import Image
 src = Image.open('../chaves/icons/icon-512.png').convert('RGBA')
+fg = Image.open('../chaves/icons/icon-foreground-432.png').convert('RGBA')
 for d, s in {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}.items():
     p = os.path.join(sys.argv[1], 'mipmap-' + d); os.makedirs(p, exist_ok=True)
     src.resize((s, s), Image.LANCZOS).save(os.path.join(p, 'ic_launcher.png'))
+    # camada da frente do ícone adaptável: 108dp
+    fs = s * 108 // 48
+    fg.resize((fs, fs), Image.LANCZOS).save(os.path.join(p, 'ic_launcher_foreground.png'))
 PY
 
 echo "3/7 Compilando recursos"

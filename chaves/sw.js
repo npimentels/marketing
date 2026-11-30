@@ -1,5 +1,5 @@
 // Cache para funcionar offline. Aumente a versão ao publicar mudanças.
-var CACHE = 'chaves-v6';
+var CACHE = 'chaves-v7';
 var FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/fonts.css', 'css/tokens.css', 'css/base.css', 'css/layout.css', 'css/components.css', 'css/motion.css',

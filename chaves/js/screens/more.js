@@ -52,7 +52,7 @@
     var blocks = [notice, c.sectionHead('Controles', D.monthLabel(+month.slice(0, 4), +month.slice(5, 7) - 1)), h('div', { class: 'module-grid' }, tiles)].filter(Boolean);
 
     App.dom.append(root, [
-      c.header(state.settings.place || 'Controle de chaves', 'Controles do', 'dia a dia'),
+      c.header(state.settings.place || 'Controle de Almoxarifado', 'Controles do', 'dia a dia'),
       h('div', { class: 'stack stack--lg' }, blocks)
     ]);
     if (ctx.mode !== 'update') { motion.stagger(blocks.slice(0, -1), 'anim-rise'); motion.stagger(tiles, 'anim-pop', 3); }

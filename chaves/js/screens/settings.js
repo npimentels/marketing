@@ -4,7 +4,7 @@
   var h = App.dom.h, icon = App.dom.icon, D = App.dates;
   var store = App.store, domain = App.domain, storage = App.storage, ui = App.ui, c = App.ui.c, platform = App.platform;
 
-  var APP_VERSION = '4.0';
+  var APP_VERSION = '4.1';
 
   function numberInput(value, min) {
     return h('input', { class: 'input', type: 'number', inputmode: 'numeric', min: String(min), value: String(value) });
@@ -104,7 +104,7 @@
             return h('button', { class: 'btn btn--danger btn--sm', type: 'button', onclick: function () { clearSection(x[0], x[1]); } }, [icon('trash'), x[2]]);
           }))
         ]),
-        h('p', { class: 'footnote', text: 'Controle de Chaves · versão ' + APP_VERSION })
+        h('p', { class: 'footnote', text: 'Controle de Almoxarifado · versão ' + APP_VERSION })
       ])
     ]);
     if (ctx.mode !== 'update') App.motion.stagger(blocks, 'anim-rise');

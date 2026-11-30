@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Chaves</string>
+    <string name="app_name">Controle de Almoxarifado</string>
     <color name="bg">#F4F6F6</color>
+    <color name="icon_bg">#F4A443</color>
 </resources>
