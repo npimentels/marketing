@@ -16,7 +16,7 @@ Barra inferior: **Início · PDF · (+) · Histórico · Ajustes**.
 - **Ajustes**: aparência (tema Claro, Escuro ou Automático), prédio, andares, backup/restauração e limpeza por seção.
   O botão de lua/sol no Início alterna o tema rapidamente.
 
-Serviços (abertos pelo Início — 7 no total):
+Serviços (abertos pelo Início — 8 no total):
 - **Chaves**: quem está com cada chave (por pessoa ou por chave), devolução com "Desfazer" e o quadro por andar.
 - **Ferramentas**: saídas com prazo, atrasadas, devolução parcial, catálogo com tipo/marca e histórico.
 - **Marmitas**: entregas por dia e empresa, total do mês por empresa.
@@ -26,6 +26,8 @@ Serviços (abertos pelo Início — 7 no total):
   **Excel no modelo da empresa** (`templates/modelo-requisicao.xlsx`), com histórico, busca e "Duplicar".
 - **Materiais recebidos**: o que chegou por dia, quantidade/unidade, fornecedor, nota fiscal e quem recebeu;
   pode ser ligado a uma requisição, que passa a "Parcial" ou "Recebida".
+- **Faltas**: falta do funcionário no dia (falta, justificada, atestado médico ou meio período); no mês,
+  quantas faltas cada um tem (e no ano), com as datas de cada falta; PDF do mês.
 - **Diário de obra**: anotações livres ao longo do dia (texto, tipo — serviço executado, ocorrência, visita,
   clima, segurança, pendência —, horário e destaque de importante), com calendário, busca e PDF do mês.
 

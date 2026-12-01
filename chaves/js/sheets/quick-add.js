@@ -10,6 +10,7 @@
     { icon: 'timer', title: 'Hora extra', text: 'Horas feitas por pessoa no dia', run: function (ctx) { App.sheets.overtime({ day: ctx.view.date }); } },
     { icon: 'clipboard', title: 'Pedido de material', text: 'Requisição numerada com Excel no modelo', run: function () { App.sheets.requisition(); } },
     { icon: 'truck', title: 'Material recebido', text: 'O que chegou, quanto e de qual requisição', run: function (ctx) { App.sheets.delivery({ day: ctx.view.date }); } },
+    { icon: 'userx', title: 'Falta de funcionário', text: 'Quem faltou e o tipo (justificada, atestado…)', run: function (ctx) { App.sheets.absence({ day: ctx.view.date }); } },
     { icon: 'note', title: 'Anotação no diário', text: 'Diário de obra: o que aconteceu no dia', run: function (ctx) { App.sheets.diary({ day: ctx.view.date }); } }
   ];
 

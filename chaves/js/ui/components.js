@@ -324,13 +324,14 @@
     else if (r.coll === 'requisitions') App.sheets.requisitionDetail(r.id);
     else if (r.coll === 'deliveries') App.sheets.delivery({ id: r.id });
     else if (r.coll === 'diary') App.sheets.diary({ id: r.id });
+    else if (r.coll === 'absences') App.sheets.absence({ id: r.id });
   }
 
   /** Linha do tempo de movimentações (todos os serviços) */
   function feed(events) {
     var KINDS = App.activity.KINDS;
     return h('div', { class: 'feed' }, events.map(function (ev) {
-      var tag = ev.type === 'in' ? 'Devolução' : ev.type === 'out' ? (ev.kind === 'keys' ? 'Retirada' : 'Saída') : ev.kind === 'requisitions' ? 'Pedido de material' : ev.kind === 'deliveries' ? 'Material recebido' : ev.kind === 'diary' ? 'Diário · ' + ev.category : KINDS[ev.kind].label;
+      var tag = ev.type === 'in' ? 'Devolução' : ev.type === 'out' ? (ev.kind === 'keys' ? 'Retirada' : 'Saída') : ev.kind === 'requisitions' ? 'Pedido de material' : ev.kind === 'deliveries' ? 'Material recebido' : ev.kind === 'diary' ? 'Diário · ' + ev.category : ev.kind === 'absences' ? 'Falta' : KINDS[ev.kind].label;
       return h('button', {
         class: 'feed-item feed-item--' + ev.kind + (ev.type === 'in' ? ' is-in' : ''), type: 'button', 'data-flip': 'ev-' + ev.id,
         onclick: function () { openEvent(ev); }

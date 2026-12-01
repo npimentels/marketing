@@ -52,6 +52,7 @@
     var otToday = ot.total(ot.onDay(state.overtime, today));
     var REQ = App.requisitions;
     var notesToday = App.diary.onDay(state.diary, today), diaryToday = notesToday.length, lastNote = notesToday[notesToday.length - 1];
+    var absToday = App.absences.onDay(state.absences, today).length, absMonth = App.absences.inMonth(state.absences, month).length;
     var openReqs = state.requisitions.filter(function (r) { return REQ.status(r, state.deliveries) !== 'received'; }).length;
     return h('div', { class: 'service-grid' }, [
       c.serviceTile({ variant: 'dark', icon: 'key', title: 'Chaves', value: (keys.use + keys.late) + ' fora', sub: 'de ' + keys.total + ' chaves',
@@ -72,9 +73,12 @@
       c.serviceTile({ variant: 'white', icon: 'truck', title: 'Materiais recebidos', value: String(App.deliveries.onDay(state.deliveries, today).length),
         sub: 'hoje · ' + App.deliveries.inMonth(state.deliveries, month).length + ' no mês',
         onOpen: function () { ctx.go('deliveries'); }, onAdd: function () { App.sheets.delivery({ day: today }); } }),
-      c.serviceTile({ variant: 'soft', wide: true, icon: 'note', title: 'Diário de obra',
-        value: diaryToday + (diaryToday === 1 ? ' anotação hoje' : ' anotações hoje'),
-        sub: lastNote ? 'Última: ' + lastNote.time + ' · ' + App.diary.title(lastNote) : 'Anote serviços, ocorrências e visitas do dia',
+      c.serviceTile({ variant: 'soft', icon: 'userx', title: 'Faltas', value: absToday + ' hoje',
+        sub: absMonth + (absMonth === 1 ? ' falta no mês' : ' faltas no mês'),
+        onOpen: function () { ctx.go('absences'); }, onAdd: function () { App.sheets.absence({ day: today }); } }),
+      c.serviceTile({ variant: 'white', icon: 'note', title: 'Diário de obra',
+        value: diaryToday + (diaryToday === 1 ? ' anotação' : ' anotações'),
+        sub: lastNote ? 'última às ' + lastNote.time : 'hoje',
         onOpen: function () { ctx.go('diary'); }, onAdd: function () { App.sheets.diary({ day: today }); } })
     ]);
   }

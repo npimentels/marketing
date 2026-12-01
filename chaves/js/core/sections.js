@@ -213,7 +213,43 @@
     title: function (x) { var t = String(x.text || '').split('\n')[0].trim(); return t.length > 80 ? t.slice(0, 78) + '…' : t; }
   };
 
+  // ---------- Faltas ----------
+  /* Falta: { id, day, name, role, type, notes, createdAt } */
+  var ABSENCE_TYPES = ['Falta', 'Falta justificada', 'Atestado médico', 'Meio período'];
+  var absences = {
+    TYPES: ABSENCE_TYPES,
+    onDay: function (list, day) { return list.filter(function (x) { return x.day === day; }).sort(function (a, b) { return a.name.localeCompare(b.name, 'pt-BR'); }); },
+    inMonth: inMonth,
+    totalsByDay: function (list) { return totalsByDay(list, function () { return 1; }); },
+    people: function (list, overtime) { return recentValues(list.concat(overtime || []), 'name', 'role'); },
+    /** Já existe falta dessa pessoa nesse dia? (ignora o próprio registro na edição) */
+    exists: function (list, name, day, exceptId) {
+      var n = domain.norm(name);
+      return list.some(function (x) { return x.day === day && domain.norm(x.name) === n && x.id !== exceptId; });
+    },
+    /** Por funcionário: [{ name, role, count, days: [{ day, type }], byType: { tipo: n } }], quem faltou mais primeiro */
+    byPerson: function (list) {
+      var map = {};
+      list.forEach(function (x) {
+        var k = domain.norm(x.name);
+        var p = map[k] || (map[k] = { name: x.name, role: x.role || '', count: 0, days: [], byType: {} });
+        p.count++; p.days.push({ day: x.day, type: x.type }); p.byType[x.type] = (p.byType[x.type] || 0) + 1;
+        if (x.role) p.role = x.role;
+      });
+      return Object.keys(map).map(function (k) {
+        map[k].days.sort(function (a, b) { return a.day < b.day ? -1 : 1; });
+        return map[k];
+      }).sort(function (a, b) { return b.count - a.count || a.name.localeCompare(b.name, 'pt-BR'); });
+    },
+    /** Total de faltas da pessoa num ano */
+    countInYear: function (list, name, year) {
+      var n = domain.norm(name);
+      return list.filter(function (x) { return x.day.slice(0, 4) === year && domain.norm(x.name) === n; }).length;
+    }
+  };
+
   App.sections = { monthOf: monthOf };
+  App.absences = absences;
   App.diary = diary;
   App.requisitions = requisitions;
   App.deliveries = deliveries;

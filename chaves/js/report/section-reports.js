@@ -167,7 +167,37 @@
     });
   }
 
+  /** Faltas do mês: por funcionário (com as datas) e dia a dia */
+  function absencesMonth(state, month) {
+    var AB = App.absences, list = AB.inMonth(state.absences, month).sort(function (a, b) { return a.day < b.day ? -1 : a.day > b.day ? 1 : a.name.localeCompare(b.name, 'pt-BR'); });
+    var people = AB.byPerson(list), year = month.slice(0, 4);
+    function n(t) { return list.filter(function (x) { return x.type === t; }).length; }
+    return App.report.table({
+      title: 'Relatório de Faltas', period: periodLabel(month), resp: state.settings.resp,
+      summary: [
+        { label: 'Faltas no mês', value: list.length, tone: 'dark' },
+        { label: 'Funcionários', value: people.length },
+        { label: 'Não justificadas', value: n('Falta'), tone: n('Falta') ? 'alert' : null },
+        { label: 'Justificadas', value: n('Falta justificada') },
+        { label: 'Atestados', value: n('Atestado médico') }
+      ],
+      sections: [
+        { title: 'Faltas por funcionário', columns: [{ title: 'Funcionário', w: 2.6 }, { title: 'No mês', w: 0.9, align: 'right' }, { title: 'No ano', w: 0.9, align: 'right' }, { title: 'Datas', w: 5.2 }],
+          rows: people.map(function (p) {
+            return [{ t: p.name + (p.role ? ' (' + p.role + ')' : ''), bold: true }, { t: String(p.count), bold: true, tone: 'late' }, String(AB.countInYear(state.absences, p.name, year)),
+              p.days.map(function (d) { return D.dm(D.parseDay(d.day)) + (d.type !== 'Falta' ? ' (' + d.type.toLowerCase() + ')' : ''); }).join(', ')];
+          }), empty: 'Nenhuma falta no mês.' },
+        { title: 'Faltas dia a dia', columns: [{ title: 'Dia', w: 1.3 }, { title: 'Funcionário', w: 3 }, { title: 'Tipo', w: 2 }, { title: 'Observação', w: 4 }],
+          rows: list.map(function (x) {
+            return [dayLabel(x.day), { t: x.name, bold: true }, { t: x.type, tone: x.type === 'Falta' ? 'late' : null }, { t: x.notes || '', tone: 'muted' }];
+          }), empty: 'Nenhuma falta no mês.' }
+      ],
+      fileName: 'faltas-' + month + '.pdf'
+    });
+  }
+
   App.report.dayAll = dayAll;
+  App.report.absencesMonth = absencesMonth;
   App.report.diaryMonth = diaryMonth;
   App.report.requisitionsMonth = requisitionsMonth;
   App.report.deliveriesMonth = deliveriesMonth;
