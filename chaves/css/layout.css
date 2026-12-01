@@ -58,7 +58,7 @@
 .tab__icon svg.icon { width: 23px; height: 23px; stroke-width: 1.9; }
 .tab__label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .tab:active .tab__icon { transform: scale(.88); }
-.tab.is-active { color: var(--c-primary); }
+.tab.is-active { color: var(--c-primary-text); }
 .tab.is-active .tab__label { color: var(--c-text); }
 .tab__badge {
   position: absolute; top: -5px; right: -2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: var(--r-pill);

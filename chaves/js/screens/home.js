@@ -120,7 +120,8 @@
     }
 
     App.dom.append(root, [
-      c.header(greeting(now) + (state.settings.place ? ' · ' + state.settings.place : ''), 'Controle de', 'Almoxarifado'),
+      c.header(greeting(now) + (state.settings.place ? ' · ' + state.settings.place : ''), 'Controle de', 'Almoxarifado',
+        c.iconButton(App.theme.current() === 'dark' ? 'sun' : 'moon', App.theme.current() === 'dark' ? 'Usar tema claro' : 'Usar tema escuro', function () { App.theme.toggle(); })),
       h('div', { class: 'stack stack--lg' }, blocks)
     ]);
     if (ctx.mode !== 'update') motion.stagger(blocks, 'anim-rise');

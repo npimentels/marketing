@@ -1,9 +1,9 @@
 // Cache para funcionar offline. Aumente a versão ao publicar mudanças.
-var CACHE = 'chaves-v10';
+var CACHE = 'chaves-v11';
 var FILES = [
   './', 'index.html', 'manifest.webmanifest',
   'css/fonts.css', 'css/tokens.css', 'css/base.css', 'css/layout.css', 'css/components.css', 'css/motion.css',
-  'js/core/dates.js', 'js/core/domain.js', 'js/core/storage.js', 'js/core/sections.js', 'js/core/activity.js', 'js/core/store.js',
+  'js/core/dates.js', 'js/core/domain.js', 'js/core/storage.js', 'js/core/sections.js', 'js/core/activity.js', 'js/core/store.js', 'js/ui/theme.js',
   'js/ui/dom.js', 'js/ui/overlays.js', 'js/ui/motion.js', 'js/ui/components.js', 'js/ui/items-editor.js',
   'js/report/pdf-writer.js', 'js/report/daily-report.js', 'js/report/table-report.js', 'js/report/section-reports.js', 'js/report/zip.js', 'js/report/requisition-template.js', 'js/report/requisition-xlsx.js', 'js/platform.js', 'js/actions.js',
   'js/sheets/checkout.js', 'js/sheets/movement.js', 'js/sheets/key.js', 'js/sheets/meal.js', 'js/sheets/overtime.js', 'js/sheets/tool.js', 'js/sheets/loan.js', 'js/sheets/requisition.js', 'js/sheets/delivery.js', 'js/sheets/diary.js', 'js/sheets/quick-add.js',

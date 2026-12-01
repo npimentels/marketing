@@ -4,7 +4,7 @@
   var h = App.dom.h, icon = App.dom.icon, D = App.dates;
   var store = App.store, domain = App.domain, storage = App.storage, ui = App.ui, c = App.ui.c, platform = App.platform;
 
-  var APP_VERSION = '7.0';
+  var APP_VERSION = '7.1';
 
   function numberInput(value, min) {
     return h('input', { class: 'input', type: 'number', inputmode: 'numeric', min: String(min), value: String(value) });
@@ -81,6 +81,11 @@
       c.header('Configurações', 'Ajustes do', 'app'),
       h('div', { class: 'stack stack--lg' }, blocks = [
         c.backupNotice(store.state.settings),
+        h('section', { class: 'card stack' }, [
+          h('div', null, [h('h2', { class: 'card__title', text: 'Aparência' }), h('p', { class: 'card__text', text: 'Automático acompanha o modo escuro do celular.' })]),
+          c.segmented([{ id: 'light', label: 'Claro' }, { id: 'dark', label: 'Escuro' }, { id: 'auto', label: 'Automático' }],
+            App.theme.preference(), function (id) { App.theme.set(id); })
+        ]),
         h('section', { class: 'card stack' }, [
           h('h2', { class: 'card__title', text: 'Local' }),
           c.field('Nome do prédio ou serviço', placeInput, 'Aparece no topo e no relatório.')

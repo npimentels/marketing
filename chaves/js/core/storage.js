@@ -12,7 +12,7 @@
   function defaultFloors() { return domain.generateFloors(1, 16, 8); }
 
   function freshState() {
-    var s = { version: VERSION, settings: { place: '', floors: defaultFloors(), resp: '', lastBackupAt: null, reqDestination: DEFAULT_DESTINATION, reqNext: DEFAULT_NEXT_REQ } };
+    var s = { version: VERSION, settings: { place: '', floors: defaultFloors(), resp: '', lastBackupAt: null, reqDestination: DEFAULT_DESTINATION, reqNext: DEFAULT_NEXT_REQ, theme: 'light' } };
     COLLECTIONS.forEach(function (c) { s[c] = []; });
     return s;
   }
@@ -74,6 +74,7 @@
     COLLECTIONS.forEach(function (c) { if (!Array.isArray(s[c])) s[c] = []; });   // v4: novas seções
     s.movs.concat(s.loans).forEach(function (m) { m.returned = m.returned || {}; m.events = m.events || []; });
     if (s.settings.lastBackupAt === undefined) s.settings.lastBackupAt = null;
+    if (['light', 'dark', 'auto'].indexOf(s.settings.theme) < 0) s.settings.theme = 'light';
     if (s.settings.reqDestination === undefined) s.settings.reqDestination = DEFAULT_DESTINATION;   // v5
     if (!s.settings.reqNext) s.settings.reqNext = DEFAULT_NEXT_REQ;
     s.version = VERSION;

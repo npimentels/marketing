@@ -3,9 +3,11 @@ package br.chaves.controle;
 import android.app.Activity;
 import android.content.ClipData;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
+import android.view.View;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -125,6 +127,26 @@ public class MainActivity extends Activity {
 
     /** Funções chamadas pelo JavaScript (window.AndroidApp). */
     public class Bridge {
+
+        /** Pinta a barra de status/navegação com a cor do tema (claro ou escuro). */
+        @JavascriptInterface
+        public void setSystemBars(final String color, final boolean darkIcons) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        int c = Color.parseColor(color);
+                        getWindow().setStatusBarColor(c);
+                        getWindow().getDecorView().setBackgroundColor(c);
+                        View decor = getWindow().getDecorView();
+                        int flags = decor.getSystemUiVisibility();
+                        flags = darkIcons ? (flags | View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR) : (flags & ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
+                        decor.setSystemUiVisibility(flags);
+                        web.setBackgroundColor(c);
+                    } catch (Exception ignored) { }
+                }
+            });
+        }
 
         /** Abre o seletor do Android para o usuário escolher onde salvar. */
         @JavascriptInterface

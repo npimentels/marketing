@@ -19,6 +19,7 @@
   /* Marca: verde escuro + verde + verde-claro */
   --c-primary: #17503C;
   --c-primary-pressed: #103D2D;
+  --c-primary-text: #17503C;       /* verde usado como cor de texto/ícone sobre fundo claro */
   --c-primary-soft: #DDEFE5;
   --c-primary-tint: rgba(23, 80, 60, .1);
   --c-primary-hairline: rgba(23, 80, 60, .08);
@@ -105,3 +106,60 @@
   --z-dialog: 50;
   --z-toast: 60;
 }
+
+/* =========================================================
+   Tema escuro — mesmos nomes de variáveis, só os valores mudam.
+   Ativado por <html data-theme="dark"> (js/ui/theme.js).
+   ========================================================= */
+:root[data-theme="dark"] {
+  color-scheme: dark;                          /* calendário, relógio e listas nativos também ficam escuros */
+
+  --c-bg: #0D1411;
+  --c-surface: #16201B;
+  --c-surface-2: #1E2A24;
+  --c-text: #E4EEE8;
+  --c-muted: #93A89D;
+  --c-subtle: #64776D;
+  --c-line: #25332C;
+  --c-line-strong: #34463C;
+  --c-glass: rgba(22, 32, 27, .95);
+  --c-glass-bg: rgba(13, 20, 17, .9);
+
+  --c-primary: #1E5C44;
+  --c-primary-pressed: #184C38;
+  --c-primary-text: #7ED6A5;
+  --c-primary-soft: #1D3A2E;
+  --c-primary-tint: rgba(130, 210, 170, .14);
+  --c-primary-hairline: rgba(255, 255, 255, .06);
+  --c-on-primary: #FFFFFF;
+  --c-on-primary-muted: #A3CDB9;
+  --c-on-dark-faint: rgba(255, 255, 255, .05);
+  --c-on-dark-soft: rgba(255, 255, 255, .1);
+  --c-on-dark-line: rgba(255, 255, 255, .18);
+  --c-accent: #34B873;
+  --c-accent-pressed: #2B9C61;
+  --c-accent-ring: rgba(52, 184, 115, .28);
+  --c-on-accent: #FFFFFF;
+  --c-peach: #173326;
+  --c-peach-strong: #1F4535;
+  --c-peach-text: #84DBA9;
+
+  --c-late: #F0644F;
+  --c-late-soft: #3A1E1A;
+  --c-late-line: rgba(240, 100, 79, .4);
+  --c-on-late-muted: #FFD3CA;
+  --c-ok: #4CC48B;
+  --c-ok-soft: #183A2A;
+  --c-backdrop: rgba(0, 0, 0, .62);
+  --c-sheet-shadow: rgba(0, 0, 0, .5);
+
+  --shadow-1: 0 1px 3px rgba(0, 0, 0, .45);
+  --shadow-2: 0 10px 30px rgba(0, 0, 0, .5);
+  --shadow-accent: 0 8px 22px rgba(52, 184, 115, .22);
+}
+
+/* Troca de tema suave (a classe fica só durante a troca) */
+:root.is-theme-switching, :root.is-theme-switching * {
+  transition: background-color .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease, fill .35s ease !important;
+}
+

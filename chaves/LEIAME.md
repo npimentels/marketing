@@ -13,7 +13,8 @@ Barra inferior: **Início · PDF · (+) · Histórico · Ajustes**.
 - **PDF**: todos os relatórios — resumo do dia (todos os serviços), chaves do dia e os mensais de
   ferramentas, marmitas e horas extras.
 - **Histórico**: tudo o que aconteceu em qualquer dia, com filtro por serviço.
-- **Ajustes**: prédio, andares, backup/restauração e limpeza por seção.
+- **Ajustes**: aparência (tema Claro, Escuro ou Automático), prédio, andares, backup/restauração e limpeza por seção.
+  O botão de lua/sol no Início alterna o tema rapidamente.
 
 Serviços (abertos pelo Início — 7 no total):
 - **Chaves**: quem está com cada chave (por pessoa ou por chave), devolução com "Desfazer" e o quadro por andar.
@@ -37,7 +38,7 @@ Status: **Em uso** (chave fora), **Devolvida**, **Atrasada** (não voltou no mes
 ```
 index.html              estrutura (barra inferior e área das telas)
 css/fonts.css           fonte Poppins embutida (base64, funciona offline e no APK)
-css/tokens.css          variáveis de tema: cores, fontes, espaçamentos, raios, sombras, curvas de animação
+css/tokens.css          variáveis de tema: cores (claro e escuro), fontes, espaçamentos, raios, sombras, animação
 css/base.css            reset e utilitários
 css/layout.css          tela, cabeçalho, barra inferior e botão +
 css/components.css      botões, cartões, segmentado, quadro de chaves, agenda, folhas, diálogos, avisos
